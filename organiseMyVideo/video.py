@@ -10,7 +10,7 @@ import termios
 import tty
 import unicodedata
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Iterable, List, Tuple, Optional, TextIO
 
@@ -43,6 +43,8 @@ _MOVIE_FOLDER_PATTERN = re.compile(r"^(?P<title>.+?)\s*\((?P<year>\d{4})\)")
 
 _FILESYSTEM_PATH = Path
 _SHOW_NAME_YEAR = re.compile(r"^(?P<title>.+?)\s+\(?(?P<year>(?:19|20)\d{2})\)?$")
+# ``Class of 2007``: the number finishes the title and is not a release year.
+_TITLE_CONTINUES = re.compile(r"\b(?:of|in|since|from|before|after|the)$", re.I)
 # The dash in ``Show - S01E01 - Title`` separates the title; it is not part of it.
 _EPISODE_TITLE_SEPARATOR = re.compile(r"^[-\u2013\u2014]\s+")
 UNKNOWN_YEAR = "Unknown"
@@ -431,6 +433,47 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
         Returns:
             Path to existing directory or None
         """
+        for name in self._showNameYearForms(showName):
+            match = self._findTvShowDirByName(name, videoDirs)
+            if match is not None:
+                return match
+        return self._findTvShowDirByYear(showName, videoDirs)
+
+    @staticmethod
+    def _showNameYearForms(showName: str) -> list[str]:
+        """Return *showName*, then its year written the other way.
+
+        ``Frasier.2023`` in a release name and the folder ``Frasier (2023)`` are
+        the same show. The name as given always comes first.
+        """
+        named = _SHOW_NAME_YEAR.match(showName.strip())
+        if not named:
+            return [showName]
+        title, year = named.group("title"), named.group("year")
+        bare = f"{title} {year}"
+        bracketed = f"{title} ({year})"
+        other = bare if showName.strip().endswith(")") else bracketed
+        return [showName, other]
+
+    @staticmethod
+    def _showNameWithBracketedYear(showName: str) -> str:
+        """Return ``Frasier (2023)`` for ``Frasier 2023``, when it is a release year.
+
+        Titles such as ``Space 1999`` and ``Class of 2007`` are left alone: only
+        years from 2000 to next year, after a complete title, are bracketed.
+        """
+        named = _SHOW_NAME_YEAR.match(showName.strip())
+        if not named or showName.strip().endswith(")"):
+            return showName
+        title, year = named.group("title"), int(named.group("year"))
+        if not 2000 <= year <= date.today().year + 1 or _TITLE_CONTINUES.search(title):
+            return showName
+        return f"{title} ({year})"
+
+    def _findTvShowDirByName(
+        self, showName: str, videoDirs: List[Path]
+    ) -> Optional[Path]:
+        """Return the folder named *showName*, allowing for ``Show, The``."""
         exactFolderName = showName.casefold()
         canonicalFolderName = self._buildTvShowFolderName(showName).casefold()
         for tvRoot in videoDirs:
@@ -451,8 +494,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
             if exactMatch is not None:
                 logger.value("found existing TV show", exactMatch)
                 return exactMatch
-
-        return self._findTvShowDirByYear(showName, videoDirs)
+        return None
 
     def _findTvShowDirByYear(
         self, showName: str, videoDirs: List[Path]
@@ -500,6 +542,10 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
                 if showName.islower() and not folderTitle.islower():
                     return folderTitle
             elif dropYear:
+                if folderTitle.casefold() in {
+                    form.casefold() for form in self._showNameYearForms(showName)
+                }:
+                    return folderTitle
                 named = _SHOW_NAME_YEAR.match(showName.strip())
                 if named and named.group("title").casefold() == folderTitle.casefold():
                     return folderTitle

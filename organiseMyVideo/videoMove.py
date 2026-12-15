@@ -553,7 +553,8 @@ class VideoMoveMixin:
         tvInfo = self._mergeMetadata(tvInfo, self.parseTvFilename(sourceFile.name))
         if not metadataLookupAttempted:
             tvInfo = self._enrichTvMetadata(tvInfo) or tvInfo
-        showName = tvInfo["showName"]
+        showName = self._showNameWithBracketedYear(tvInfo["showName"])
+        tvInfo["showName"] = showName
         season = tvInfo["season"]
 
         logger.value("processing TV show", sourceFile.name)

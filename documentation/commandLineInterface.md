@@ -238,6 +238,10 @@ overwritten or deleted. A merge of the two folders is not performed.
 - `Show (2024) - S01E01 - Title` is read as the show `Show (2024)`. It is filed
   into an existing `Show` folder only when that folder's `series.xml` gives the
   same year.
+- The year in a show folder separates series with the same name, such as
+  `Frasier` and `Frasier (2023)`. `Frasier.2023`, `Frasier 2023` and
+  `Frasier (2023)` all go to the second. A name without a year goes to the
+  first. New folders get brackets around a year from 2000 onwards.
 - A lowercase release name takes the existing folder's spelling, so `ncis`
   becomes `NCIS`.
 
