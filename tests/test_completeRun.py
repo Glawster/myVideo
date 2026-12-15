@@ -44,7 +44,7 @@ def stepCalls(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     realMain = mainLegacy.main
 
     def fakeMain(argv=None, **kwargs):
-        if argv is None or not argv or argv[0] not in {"media", "torrent", "--key"}:
+        if not argv or not {"media", "torrent"} & set(argv):
             return realMain(argv, **kwargs)
         calls.append(list(argv))
         return 0
@@ -95,11 +95,36 @@ def testConfirmIsPassedToEveryStep(folders, stepCalls):
     assert all("--confirm" in call for call in stepCalls)
 
 
-def testAutoOnlyAppliesToMovieAndTvOrganise(folders, stepCalls):
+def testAutoMakesEveryStepUnattended(folders, stepCalls):
     mainLegacy.main(["--auto"])
 
-    withAuto = [call for call in stepCalls if "--auto" in call]
-    assert withAuto == [["media", "organise", "--auto"]]
+    assert len(stepCalls) == 5
+    assert all("--auto" in call for call in stepCalls)
+
+
+def testAutoIsAcceptedByEveryStep(folders, stepCalls):
+    mainLegacy.main(["--auto"])
+
+    parser = mainLegacy.buildParser()
+    assert all(parser.parse_args(call).auto for call in stepCalls)
+
+
+def testQuittingAtAQuestionStopsTheRun(folders, monkeypatch):
+    from organiseMyVideo.userQuit import UserQuit
+
+    calls: list[list[str]] = []
+    realMain = mainLegacy.main
+
+    def fakeMain(argv=None, **kwargs):
+        calls.append(list(argv))
+        if argv[:2] == ["media", "organise"] and "--rugby" not in argv:
+            raise UserQuit()
+        return 0
+
+    monkeypatch.setattr(mainLegacy, "main", fakeMain)
+
+    assert realMain([]) == 130
+    assert len(calls) == 3
 
 
 def testGivenSourceIsPassedToStagingSteps(folders, stepCalls, tmp_path):

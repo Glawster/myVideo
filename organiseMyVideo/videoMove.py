@@ -7,10 +7,17 @@ from pathlib import Path
 from typing import List, Optional
 
 from .constants import MUSIC_EXTENSIONS, MUSIC_FOLDER_NAMES, VIDEO_EXTENSIONS
+from .incomingNames import mediaNameIsAncillary, mediaNameMultipartSuffix
 from .rugbyDetection import rugbyMatchReason
+from .seasonFolders import canonicalSeasonFolderName
+from .userQuit import UserQuit
 from organiseMyProjects.logUtils import getLogger  # type: ignore
 
 logger = getLogger()
+
+
+# ``S01E02``, or ``S01E02-E03`` for a file holding more than one episode.
+_EPISODE_NUMBERS = re.compile(r"S(\d+)E(\d+)(?:-?E(\d+))?(?!\d)", re.IGNORECASE)
 
 
 class VideoMoveMixin:
@@ -312,7 +319,7 @@ class VideoMoveMixin:
             return result
         elif response.lower() in ["q", "quit"]:
             logger.info("user requested to quit")
-            sys.exit(0)
+            raise UserQuit()
         elif response.lower() == "t":
             tvDefault = defaultName
             if videoDirs:
@@ -581,11 +588,10 @@ class VideoMoveMixin:
             showName = result["name"]
             tvInfo["showName"] = showName
 
-        showName = self._capitaliseLowercaseTvShowTitle(showName) or showName
-        tvInfo["showName"] = showName
-
         # Find existing show directory or choose storage location
         existingShowDir = self.findExistingTvShowDir(showName, videoDirs)
+        showName = self._showNameForFolder(showName, existingShowDir) or showName
+        tvInfo["showName"] = showName
 
         if existingShowDir:
             showDir = existingShowDir
@@ -598,8 +604,8 @@ class VideoMoveMixin:
 
             showDir = storage / self._buildTvShowFolderName(showName)
 
-        # Create season directory
-        seasonDir = showDir / f"Season {season:02d}"
+        # MCM convention: season folders have no leading zero (REQ-029).
+        seasonDir = showDir / f"Season {int(season)}"
         destFile = seasonDir / self._buildTvDestinationFilename(
             sourceFile,
             tvInfo,
@@ -607,6 +613,13 @@ class VideoMoveMixin:
                 tvInfo.get("metadataSource") and tvInfo.get("episodeTitle")
             ),
         )
+
+        existingEpisode = self._existingTvEpisode(
+            showDir, int(season), tvInfo.get("episode"), sourceFile
+        )
+        if existingEpisode is not None:
+            self._reportExistingTvEpisode(sourceFile, existingEpisode)
+            return False
 
         logger.action(
             f"moving TV show:\n" f"     {sourceFile.name}\n" f"     -> {destFile}"
@@ -627,6 +640,55 @@ class VideoMoveMixin:
         except Exception as e:
             logger.error(f"Failed to move TV show: {e}")
             return False
+
+    def _existingTvEpisode(
+        self, showDir: Path, season: int, episode: object, sourceFile: Path
+    ) -> Optional[Path]:
+        """Return a library video already holding this episode, under any name.
+
+        Titles, extensions and a zero-padded season folder may all differ, so
+        episodes are compared by season and episode number.
+        """
+        # Episode 0 is also the placeholder for a name without a number.
+        if not episode or not showDir.is_dir():
+            return None
+        wanted = f"Season {season}"
+        part = mediaNameMultipartSuffix(sourceFile.name)
+        for seasonDir in sorted(showDir.iterdir()):
+            if (
+                not seasonDir.is_dir()
+                or canonicalSeasonFolderName(seasonDir.name) != wanted
+            ):
+                continue
+            for video in sorted(seasonDir.iterdir()):
+                if (
+                    video.suffix.lower() not in VIDEO_EXTENSIONS
+                    or not video.is_file()
+                    or mediaNameIsAncillary(video.name)
+                    or mediaNameMultipartSuffix(video.name) != part
+                ):
+                    continue
+                match = _EPISODE_NUMBERS.search(video.stem)
+                if not match or int(match.group(1)) != season:
+                    continue
+                first = int(match.group(2))
+                last = int(match.group(3) or first)
+                if first <= int(episode) <= max(first, last):
+                    return video
+        return None
+
+    def _reportExistingTvEpisode(self, sourceFile: Path, existing: Path) -> None:
+        """Say that an episode stays in staging because the library has it."""
+        details = (
+            f"source: {sourceFile}",
+            f"existing: {existing}",
+            f"source bytes: {sourceFile.stat().st_size}",
+            f"existing bytes: {existing.stat().st_size}",
+        )
+        logger.warning(
+            "%s", "\n".join(["TV episode already in library, left in place", *details])
+        )
+        self._recordSummaryInvestigation("TV episode already in library", *details)
 
     def processFiles(self, interactive: bool = True):
         """
@@ -759,7 +821,9 @@ class VideoMoveMixin:
             logger.value("skipped:", videoFile.name)
             logger.info("could not determine if movie or TV show")
 
-            if interactive:
+            if not interactive:
+                self._skipQuestion("Movie or TV show?", f"file: {videoFile}")
+            else:
                 fileType = self._readMenuChoice(
                     "Could not determine type.\nPress m for movie, t for TV show, or s to skip.",
                     validChoices={"m", "t", "s"},

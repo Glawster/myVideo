@@ -1328,7 +1328,7 @@ def testProcessFilesUsesTvMcmHintsWhenFilenameCannotBeParsed(
     destFile = (
         tvStorage
         / "After Life"
-        / "Season 01"
+        / "Season 1"
         / "After Life.S01E04.Sic Semper Systema.mkv"
     )
     assert destFile.exists()
@@ -1378,7 +1378,7 @@ def testProcessFilesPrefersTvMcmShowNameOverFilenameMismatch(
         confirmedOrganizer.processFiles(interactive=False)
 
     destFile = (
-        tvStorage / "Breaking Bad" / "Season 01" / "Breaking Bad.S01E01.Pilot.mkv"
+        tvStorage / "Breaking Bad" / "Season 1" / "Breaking Bad.S01E01.Pilot.mkv"
     )
     assert destFile.exists()
     assert not srcFile.exists()
@@ -1414,7 +1414,7 @@ def testProcessFilesUsesSeriesMcmHintsForNewEpisodeWithoutEpisodeXml(
     ):
         confirmedOrganizer.processFiles(interactive=False)
 
-    destSeasonDir = tvStorage / "Virgin River" / "Season 06"
+    destSeasonDir = tvStorage / "Virgin River" / "Season 6"
     destFile = destSeasonDir / "Virgin.River.S06E01.mkv"
     episodeXml = destSeasonDir / "metadata" / "Virgin.River.S06E01.xml"
     assert destFile.exists()
@@ -1502,7 +1502,7 @@ def testProcessFilesUsesMetadataLibraryToRenameLaterScan(tmp_path: Path):
     destFile = (
         tvStorage
         / "After Life"
-        / "Season 01"
+        / "Season 1"
         / "After Life.S01E04.Sic Semper Systema.mkv"
     )
     assert destFile.exists()
@@ -1558,7 +1558,7 @@ def testProcessFilesScrapesMissingEpisodeTitleAndWritesItBack(
             ) as mockFetch:
                 confirmedOrganizer.processFiles(interactive=False)
 
-    destSeasonDir = tvStorage / "Virgin River" / "Season 06"
+    destSeasonDir = tvStorage / "Virgin River" / "Season 6"
     destFile = destSeasonDir / "Virgin River.S06E01.The Beginning.mkv"
     episodeXml = destSeasonDir / "metadata" / "Virgin River.S06E01.The Beginning.xml"
     assert destFile.exists()
@@ -1636,7 +1636,7 @@ def testProcessFilesUsesLibraryCanonicalShowNameForPunctuationVariants(
                 confirmedOrganizer.processFiles(interactive=False)
 
     destFile = (
-        tvStorage / "Law & Order - SVU" / "Season 03" / "Law Order-SVU.S03E02.Wrath.mkv"
+        tvStorage / "Law & Order - SVU" / "Season 3" / "Law Order-SVU.S03E02.Wrath.mkv"
     )
     assert destFile.exists()
     assert not srcFile.exists()
@@ -1847,7 +1847,7 @@ def testProcessFilesBuildsMetadataLibraryFromStorageBeforeSourceProcessing(
     movieStorage.mkdir()
     tvStorage = tmp_path / "video1" / "TV"
     showDir = tvStorage / "After Life"
-    metadataDir = showDir / "Season 01" / "metadata"
+    metadataDir = showDir / "Season 1" / "metadata"
     metadataDir.mkdir(parents=True)
     (showDir / "series.xml").write_text(
         """<?xml version="1.0" encoding="utf-8"?>
@@ -1890,7 +1890,7 @@ def testProcessFilesBuildsMetadataLibraryFromStorageBeforeSourceProcessing(
     destFile = (
         tvStorage
         / "After Life"
-        / "Season 01"
+        / "Season 1"
         / "After Life.S01E04.Sic Semper Systema.mkv"
     )
     assert destFile.exists()
@@ -1988,7 +1988,7 @@ def testProcessFilesUsesSavedMetadataLibraryWithoutStorageRescan(
     destFile = (
         tvStorage
         / "After Life"
-        / "Season 01"
+        / "Season 1"
         / "After Life.S01E04.Sic Semper Systema.mkv"
     )
     assert destFile.exists()
@@ -2062,7 +2062,7 @@ def testProcessFilesKeepsSourceNameWhenScraperCannotFillEpisodeTitle(
         ):
             confirmedOrganizer.processFiles(interactive=False)
 
-    destFile = tvStorage / "Virgin River" / "Season 06" / "Virgin.River.S06E01.mkv"
+    destFile = tvStorage / "Virgin River" / "Season 6" / "Virgin.River.S06E01.mkv"
     assert destFile.exists()
     assert not srcFile.exists()
 
@@ -2088,7 +2088,7 @@ def testProcessFilesDoesNotRefetchTvMetadataAfterClassification(
             confirmedOrganizer.processFiles(interactive=False)
 
     assert mockFetch.call_count == 1
-    destFile = tvStorage / "Pitt, The" / "Season 02" / "The.Pitt.S02E05.mkv"
+    destFile = tvStorage / "Pitt, The" / "Season 2" / "The.Pitt.S02E05.mkv"
     assert destFile.exists()
     assert not srcFile.exists()
 
@@ -2702,7 +2702,7 @@ def testProcessFilesCachesImdbFallbackEpisodeTitleForLaterRuns(tmp_path: Path):
     cachedDest = (
         tvStorage
         / "Virgin River"
-        / "Season 06"
+        / "Season 6"
         / "Virgin River.S06E01.The Beginning.mkv"
     )
     assert cachedDest.exists()
@@ -3481,7 +3481,7 @@ def testMoveTvShowDryRunReturnsTrueWithoutMoving(
     mockMove.assert_not_called()
     assert srcFile.exists()
     expectedDest = (
-        tvStorage / "Breaking Bad" / "Season 01" / "Breaking Bad.S01E01.Pilot.mkv"
+        tvStorage / "Breaking Bad" / "Season 1" / "Breaking Bad.S01E01.Pilot.mkv"
     )
     assert (
         f"...moving TV show:\n"
@@ -3605,7 +3605,7 @@ def testMoveTvShowConfirmMovesFile(tmp_path: Path, confirmedOrganizer: VideoOrga
 
     assert result is True
     destFile = (
-        tvStorage / "Breaking Bad" / "Season 01" / "Breaking Bad.S01E01.Pilot.mkv"
+        tvStorage / "Breaking Bad" / "Season 1" / "Breaking Bad.S01E01.Pilot.mkv"
     )
     assert destFile.exists()
     assert not srcFile.exists()
@@ -3636,7 +3636,7 @@ def testMoveTvShowCapitalisesLowercaseShowNames(
 
     assert result is True
     destFile = (
-        tvStorage / "Breaking Bad" / "Season 01" / "Breaking Bad.S01E01.Pilot.mkv"
+        tvStorage / "Breaking Bad" / "Season 1" / "Breaking Bad.S01E01.Pilot.mkv"
     )
     assert destFile.exists()
     assert not srcFile.exists()
@@ -3685,7 +3685,7 @@ def testMoveTvShowReplicatesMcmCompanionFiles(
 
     assert result is True
     showDestDir = tvStorage / "Daredevil, Born Again"
-    seasonDestDir = showDestDir / "Season 01"
+    seasonDestDir = showDestDir / "Season 1"
     assert (
         seasonDestDir / "Daredevil.Born.Again.S01E04.Sic.Semper.Systema.mkv"
     ).exists()
@@ -3785,7 +3785,7 @@ def testMoveTvShowCreatesSeriesXmlWhenMissingAndMetadataConfident(
     assert "<IMDB_ID>tt9077530</IMDB_ID>" in seriesText
     assert (showDestDir / "mcm_id__tt9077530-117581.dvdid.xml").exists()
     assert (
-        showDestDir / "Season 06" / "metadata" / "Virgin.River.S06E01.The.Beginning.xml"
+        showDestDir / "Season 6" / "metadata" / "Virgin.River.S06E01.The.Beginning.xml"
     ).exists()
 
 
@@ -3987,7 +3987,7 @@ def testMoveTvShowUsesCanonicalEpisodeTitleFilename(
     destFile = (
         tvStorage
         / "Law & Order - SVU"
-        / "Season 03"
+        / "Season 3"
         / "Law.Order.SVU.S03E02.Whats.Next.Finale.mkv"
     )
     assert destFile.exists()
@@ -4016,7 +4016,7 @@ def testMoveTvShowUsesNormalisedTimeRangeEpisodeTitleFilename(
     )
 
     assert result is True
-    destFile = tvStorage / "24" / "Season 08" / "24.S08E13.Day 8 4.00am-5.00am.avi"
+    destFile = tvStorage / "24" / "Season 8" / "24.S08E13.Day 8 4.00am-5.00am.avi"
     assert destFile.exists()
     assert not srcFile.exists()
 
@@ -4057,7 +4057,7 @@ def testMoveTvShowUsesNormalisedScrapedTimeRangeEpisodeTitleFilename(
                 )
 
     assert result is True
-    destFile = tvStorage / "24" / "Season 08" / "24.S08E13.Day 8 4.00am-5.00am.mkv"
+    destFile = tvStorage / "24" / "Season 8" / "24.S08E13.Day 8 4.00am-5.00am.mkv"
     assert destFile.exists()
     assert not srcFile.exists()
 
@@ -4104,7 +4104,7 @@ def testMoveTvShowUsesScrapedEpisodeTitleToRenameNoisyFilename(
     destFile = (
         tvStorage
         / "Pitt, The"
-        / "Season 02"
+        / "Season 2"
         / "The Pitt.S02E05.A Better Episode Title.mkv"
     )
     assert destFile.exists()
@@ -4469,7 +4469,7 @@ def testMoveMovieSwitchesToTv(tmp_path: Path, confirmedOrganizer: VideoOrganizer
             srcFile, movieInfo, [movieStorage], videoDirs=[tvStorage]
         )
     assert result is True
-    destFile = tvStorage / "Inception Show" / "Season 02" / "Inception (2010).mp4"
+    destFile = tvStorage / "Inception Show" / "Season 2" / "Inception (2010).mp4"
     assert destFile.exists()
     assert not srcFile.exists()
 
@@ -4501,7 +4501,7 @@ def testMoveTvShowUsesDefaultWhenUserEntersBlank(
     assert result is True
     assert not srcFile.exists()
     destFile = (
-        tvStorage / "Breaking Bad" / "Season 01" / "Breaking Bad.S01E01.Pilot.mkv"
+        tvStorage / "Breaking Bad" / "Season 1" / "Breaking Bad.S01E01.Pilot.mkv"
     )
     assert destFile.exists()
 
@@ -4569,9 +4569,9 @@ def testMoveTvShowReusesConfirmedChoiceWithoutSecondPrompt(
     assert secondResult is True
     assert mockInput.call_count == 1
     assert (
-        tvStorage / "Pitt, The" / "Season 01" / "The.Pitt.S01E13.Pilot.mkv"
+        tvStorage / "Pitt, The" / "Season 1" / "The.Pitt.S01E13.Pilot.mkv"
     ).exists()
-    assert (tvStorage / "Pitt, The" / "Season 02" / "The.Pitt.S02E07.Hour.mkv").exists()
+    assert (tvStorage / "Pitt, The" / "Season 2" / "The.Pitt.S02E07.Hour.mkv").exists()
 
 
 # ---------------------------------------------------------------------------

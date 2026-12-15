@@ -181,6 +181,11 @@ class MovieReplaceMixin:
         *existingFile* only when the two copies have different extensions.
         """
         if not interactive and not self.replaceMode:
+            self._skipQuestion(
+                "Replace existing movie file? (--replace answers yes)",
+                f"new:      {sourceFile}",
+                f"existing: {existingFile}",
+            )
             return False
         stats = self._replaceStatsGet()
         newFacts = movieFileFacts(sourceFile)

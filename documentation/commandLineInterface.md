@@ -35,7 +35,7 @@ The steps run in this order, each exactly as its own command would:
 A closing `COMPLETE RUN` box lists each step as `ok`, `skipped`, `failed (N)`
 or `cancelled`, and how many library stores are not mounted. The reasons and
 paths follow the box as warnings, so the box stays narrow. A failed step does not stop the later steps, and the run then exits
-with status 1. Ctrl+C stops the whole run. The rugby step is skipped when the
+with status 1. Ctrl+C, or answering `q` to a question, stops the whole run. The rugby step is skipped when the
 rugby store is missing, and the adult step when its source or destination is
 missing, such as when the encrypted volume is not mounted.
 
@@ -47,7 +47,10 @@ goes ahead, but a movie or TV store that is not mounted cannot be searched for
 films already filed, so check the plan before using `--confirm`. Every command
 that loads the movie and TV stores gives the same warning, once.
 
-- `--auto` runs `media organise` without questions. Without it, the run needs a
+- `--auto` runs every step without questions. A question that cannot be settled
+  without you, such as merging two TV show folders or replacing a movie file, is
+  skipped: nothing is changed, and it is listed under `Questions skipped` at the
+  top of the dated summary file. Without it, the run needs a
   terminal, and `media organise` asks before each movie file replacement.
 - `-s PATH` is passed to the clean, rugby, organise and torrent steps instead of
   `source` in `config.json`. The adult step always uses its own folders.
@@ -224,6 +227,19 @@ feature media. When the safe folder or file already exists, the scan
 reports a same-identity merge candidate, a possible duplicate feature file,
 ignored ancillary media, or an unresolved collision. Neither side is
 overwritten or deleted. A merge of the two folders is not performed.
+
+### Filing TV episodes
+
+- Season folders follow the MCM convention `Season N`, with no leading zero.
+- An episode the library already holds is left in the staging folder and
+  reported as `TV episode already in library`, with both sizes. Episodes are
+  compared by season and episode number, so a different title or extension
+  still counts.
+- `Show (2024) - S01E01 - Title` is read as the show `Show (2024)`. It is filed
+  into an existing `Show` folder only when that folder's `series.xml` gives the
+  same year.
+- A lowercase release name takes the existing folder's spelling, so `ncis`
+  becomes `NCIS`.
 
 ## Incoming media cleaning
 

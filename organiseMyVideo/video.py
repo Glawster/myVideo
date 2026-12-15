@@ -42,6 +42,9 @@ logger = getLogger()
 _MOVIE_FOLDER_PATTERN = re.compile(r"^(?P<title>.+?)\s*\((?P<year>\d{4})\)")
 
 _FILESYSTEM_PATH = Path
+_SHOW_NAME_YEAR = re.compile(r"^(?P<title>.+?)\s+\(?(?P<year>(?:19|20)\d{2})\)?$")
+# The dash in ``Show - S01E01 - Title`` separates the title; it is not part of it.
+_EPISODE_TITLE_SEPARATOR = re.compile(r"^[-\u2013\u2014]\s+")
 UNKNOWN_YEAR = "Unknown"
 _UTF8_BOM = b"\xef\xbb\xbf"
 _XML_BINARY_CHECK_WINDOW = 256
@@ -255,6 +258,8 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
 
         if match:
             showName = re.sub(r"[\.\s_]+", " ", match.group(1)).strip()
+            # "Show (2024) - S01E01 - Title": the dashes separate, not name.
+            showName = re.sub(r"(?:\s+[-\u2013\u2014])+$", "", showName)
             season = int(match.group(2))
             episode = int(match.group(3))
             episodeTitle = self._cleanParsedTvEpisodeTitle(match.group(4))
@@ -281,7 +286,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
         if not match or not match.group(4):
             return False
 
-        rawTitle = match.group(4).strip()
+        rawTitle = _EPISODE_TITLE_SEPARATOR.sub("", match.group(4).strip())
         separatorNormalised = re.sub(r"[._]+", " ", rawTitle)
         separatorNormalised = re.sub(r"\s+", " ", separatorNormalised).strip()
         return self._cleanParsedTvEpisodeTitle(rawTitle) != separatorNormalised
@@ -291,7 +296,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
         if not value:
             return None
 
-        original = value.strip()
+        original = _EPISODE_TITLE_SEPARATOR.sub("", value.strip())
         cleaned = original
         noisyBracketPattern = (
             r"[\[\(][^\]\)]*"
@@ -447,7 +452,58 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
                 logger.value("found existing TV show", exactMatch)
                 return exactMatch
 
+        return self._findTvShowDirByYear(showName, videoDirs)
+
+    def _findTvShowDirByYear(
+        self, showName: str, videoDirs: List[Path]
+    ) -> Optional[Path]:
+        """Return the folder ``Show`` for ``Show (2024)`` when its year agrees.
+
+        ``series.xml`` must confirm the year, so a remake is never filed into
+        the folder of an earlier show with the same name.
+        """
+        named = _SHOW_NAME_YEAR.match(showName.strip())
+        if not named:
+            return None
+        folderName = self._buildTvShowFolderName(named.group("title")).casefold()
+        for tvRoot in videoDirs:
+            for item in sorted(tvRoot.iterdir()):
+                if item.name.casefold() != folderName or not item.is_dir():
+                    continue
+                aired = self._readFirstXmlText(
+                    self._readXmlRoot(item / "series.xml"),
+                    ("ProductionYear", "FirstAired"),
+                )
+                if aired and aired.strip()[:4] == named.group("year"):
+                    logger.value("found existing TV show", item)
+                    return item
         return None
+
+    def _showNameForFolder(
+        self,
+        showName: Optional[str],
+        showDir: Optional[Path],
+        *,
+        dropYear: bool = True,
+    ) -> Optional[str]:
+        """Return *showName* as its library folder writes it, where that is better.
+
+        A lowercase release name such as ``ncis`` takes the folder's ``NCIS``,
+        and ``Show (2024)`` filed into ``Show`` takes the name ``Show``. Library
+        scans pass ``dropYear=False``, so files already filed keep their year.
+        """
+        from .showFolders import restoreLeadingThe
+
+        if showName and showDir is not None:
+            folderTitle = restoreLeadingThe(showDir.name)
+            if folderTitle.casefold() == showName.strip().casefold():
+                if showName.islower() and not folderTitle.islower():
+                    return folderTitle
+            elif dropYear:
+                named = _SHOW_NAME_YEAR.match(showName.strip())
+                if named and named.group("title").casefold() == folderTitle.casefold():
+                    return folderTitle
+        return self._capitaliseLowercaseTvShowTitle(showName)
 
     def findBestMatchingTvShow(
         self, showName: str, videoDirs: List[Path]
@@ -977,6 +1033,16 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
         if entry not in self._summaryInvestigations:
             self._summaryInvestigations.append(entry)
 
+    def _skipQuestion(self, question: str, *details: str) -> None:
+        """Note a question an unattended run could not ask, and leave it undone."""
+        if not getattr(self, "unattended", False):
+            return
+        entry = (question, tuple(str(detail) for detail in details))
+        if entry in self._summarySkippedQuestions:
+            return
+        self._summarySkippedQuestions.append(entry)
+        logger.warning("%s", "\n".join([f"question skipped: {question}", *entry[1]]))
+
     def _recordSummaryDuplicateTvShow(
         self, label: str, showNames: Iterable[str]
     ) -> None:
@@ -1009,8 +1075,14 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
             summaryLabel,
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "",
-            "Transfers:",
         ]
+        if self._summarySkippedQuestions:
+            lines.append("Questions skipped, nothing was changed for these:")
+            for question, details in self._summarySkippedQuestions:
+                lines.append(f"- {question}")
+                lines.extend(f"  {detail}" for detail in details)
+            lines.append("")
+        lines.append("Transfers:")
         if self._summaryTransfers:
             for index, (sourcePath, destPath) in enumerate(self._summaryTransfers):
                 if index:
@@ -1894,9 +1966,16 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
             return showName
 
         seriesRoot = self._readXmlRoot(showDir / "series.xml")
-        candidateNames = [
-            self._readFirstXmlText(seriesRoot, ("LocalTitle", "SeriesName"))
-        ]
+        seriesName = self._readFirstXmlText(seriesRoot, ("LocalTitle", "SeriesName"))
+        if (
+            seriesName
+            and not normalised.islower()
+            and re.sub(r"\s+", " ", seriesName).strip() == normalised
+        ):
+            # The folder already matches its metadata; file names cannot
+            # overrule both, or ``NCIS`` becomes ``Ncis``.
+            return normalised
+        candidateNames = [seriesName]
         candidateNames.extend(
             (self.parseTvFilename(videoFile.name) or {}).get("showName")
             for videoFile in videoFiles

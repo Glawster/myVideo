@@ -21,6 +21,7 @@ from organiseMyProjects.logUtils import (  # type: ignore
 
 from .constants import APP_CONFIG_FILE, applicationStateDirectory
 from .filesystemOperations import FilesystemOperations
+from .userQuit import UserQuit
 
 thisApplication = Path(__file__).parent.name
 setApplication(thisApplication)
@@ -1247,6 +1248,7 @@ def _runOrganizerWorkflow(args: argparse.Namespace, dryRun: bool) -> int:
         if selectedMode == "process" and not args.auto
         else None
     )
+    organizer.unattended = bool(args.auto)
     if args.auto or selectedMode == "rescan":
         organizer.summaryReportPath = _getSummaryReportPath(args.source, selectedMode)
         organizer.summaryReportMode = selectedMode
@@ -1349,6 +1351,13 @@ Folder errors:   {cleanStats['errors']}
         organizer.processFiles(interactive=not args.auto)
         # Reuse library repair only in the approved organisation workflow.
         organizer.resetLibraryMetadata()
+        skipped = getattr(organizer, "_summarySkippedQuestions", None)
+        if isinstance(skipped, list) and skipped:
+            logger.warning(
+                "questions skipped: %d; listed at the top of %s",
+                len(skipped),
+                organizer.summaryReportPath,
+            )
         logger.doing("normalising TV show and season folders")
         seasonStats = _normaliseSeasonFolders(
             organizer,
@@ -1399,9 +1408,10 @@ def _completeRunSteps(args: argparse.Namespace) -> list[tuple[str, list[str], st
     source = (
         ["-s", args.source] if args.source and args.source != _BUILT_IN_SOURCE else []
     )
-    organise = ["media", "organise", *source]
-    if args.auto:
-        organise.append("--auto")
+    # Every step is unattended under --auto. ``media organise`` has its own
+    # flag; the other commands take it ahead of the command name.
+    auto = ["--auto"] if args.auto else []
+    organise = ["media", "organise", *source, *auto]
     if args.refresh_metadata_library:
         organise.append("--refresh")
     keyPrefix = ["--key", args.key] if args.key is not None else []
@@ -1424,19 +1434,19 @@ def _completeRunSteps(args: argparse.Namespace) -> list[tuple[str, list[str], st
     else:
         adultSkip = ""
     return [
-        ("Clean", ["media", "clean", *source, *shared], ""),
+        ("Clean", [*auto, "media", "clean", *source, *shared], ""),
         (
             "Rugby",
-            ["media", "organise", "--rugby", *source, *shared],
+            ["media", "organise", "--rugby", *source, *auto, *shared],
             rugbySkip,
         ),
         ("Organise", [*keyPrefix, *organise, *shared], ""),
         (
             "Adult",
-            ["media", "organise", "--adult", *shared],
+            ["media", "organise", "--adult", *auto, *shared],
             adultSkip,
         ),
-        ("Torrent", ["torrent", "maintain", *source, *shared], ""),
+        ("Torrent", [*auto, "torrent", "maintain", *source, *shared], ""),
     ]
 
 
@@ -1446,7 +1456,8 @@ def _runCompleteWorkflow(
     """Run every daily step in turn: clean, rugby, organise, adult, torrent.
 
     Each step runs exactly as its own command would. A failed step is reported
-    and the remaining steps still run; Ctrl+C stops the whole run.
+    and the remaining steps still run; Ctrl+C, or quitting at a question, stops
+    the whole run.
     """
     if not args.auto and not _stdinIsTerminal():
         parser.error(
@@ -1470,6 +1481,9 @@ def _runCompleteWorkflow(
         drawBox(f"STEP {number} OF {len(steps)}: {label.upper()}\n")
         try:
             status = main(stepArgv)
+        except UserQuit:
+            # Quitting at a prompt ends the whole run, as Ctrl+C does.
+            status = 130
         except SystemExit as exit:
             status = exit.code if isinstance(exit.code, int) else 2
         _configureLogging(args, dryRun)

@@ -1,6 +1,6 @@
 # Requirements
 
-Next available number: 054
+Next available number: 055
 
 Requirements created after adoption of the managed process are recorded here.
 Historical behaviour is not assigned invented retrospective requirements.
@@ -60,6 +60,7 @@ Historical behaviour is not assigned invented retrospective requirements.
 | 051 | [Show library scan results after the progress line](features/051-scanResultsAtEnd.md) | Hold library scan warnings until the progress line finishes, then show them together. | Completed | Not required | Not required |
 | 052 | [Filed rugby and adult name format](features/052-filedNameFormat.md) | File rugby matches and adult scenes dated `yymmdd` and joined with `-`, and withdraw `--tidy`. | Completed | Not required | Not required |
 | 053 | [Complete daily run](features/053-completeDailyRun.md) | `organiseMyVideo` runs clean, rugby, organise, adult and torrent steps in turn as a dry run, or for real with `--confirm`. | Completed | Not required | Not required |
+| 054 | [Unattended runs and TV filing fixes](features/054-unattendedAndTvFilingFixes.md) | `--auto` skips and notes questions it cannot resolve; TV episodes go into `Season N` under the right show, and ones already held stay in staging. | Completed | Not required | Not required |
 
 ## Prompt index
 
