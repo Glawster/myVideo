@@ -30,7 +30,7 @@ The README is the canonical entry point for repository documentation. The living
 - [Command-line interface](documentation/commandLineInterface.md)
 
 - **Movies** → `<movie location>/Title (Year)/`, in the configured locations such as `/mnt/movies/Movies` and `/mnt/raid/Movies` (`The Title` folders are stored as `Title, The (Year)`; the title stays `The Title`. A different title or release year in metadata is reported and is not applied as a rename. Filesystem-invalid characters are removed before a rename is planned, `Sample.mkv` is not treated as the feature, and an existing folder is found by title and year across every movie location, ignoring case, punctuation and `The` placement. An existing feature file is classified and left in place unless you agree to replace it; the old file is quarantined, never deleted.)
-- **TV shows** → `<TV location>/Show Name/Season NN/`, in the configured locations such as `/mnt/video/TV` and `/mnt/raid/TV` (`The Name` folders are stored as `Name, The`; the show title stays `The Name`)
+- **TV shows** → `<TV location>/Show Name/Season N/` (no leading zero), in the configured locations such as `/mnt/video/TV` and `/mnt/raid/TV` (`The Name` folders are stored as `Name, The`; the show title stays `The Name`)
 - **Home video** → `/mnt/media/homeVideo/` (GoPro, Drone, tape transfers, and other personal folders), with dated footage in `byDate/`
 - **Staging/source folder** → `/mnt/video/toFile`, set as `source` in `~/.config/organiseMyVideo/config.json`. Commands that take a staging folder use it when none is given; without it they fall back to `/mnt/video2/toFile`, which no longer exists
 - **Rugby matches** → `/mnt/raid/Rugby/<competition>/<season>/`, filed by `media organise --rugby` from fixtures confirmed by RugbyPass, gloucesterrugby.co.uk or your `rugbyFixtures.json`. Normal filing holds `RU.<year>.` matches in the staging folder for it; matches saved from YouTube go to `~/Downloads`, which normal filing does not read
@@ -39,6 +39,20 @@ The README is the canonical entry point for repository documentation. The living
 ---
 
 ## Usage
+
+### Complete daily run
+
+```bash
+organiseMyVideo            # dry run of the whole daily workflow
+organiseMyVideo --confirm  # run it for real
+```
+
+With no command, `organiseMyVideo` runs `media clean`, `media organise --rugby`,
+`media organise`, `media organise --adult` and `torrent maintain` in turn, then
+shows a summary of each step. The adult step is skipped when the encrypted
+volume is not mounted. Add `--auto` to organise without questions. Each command
+below can still be run on its own. See the
+[complete daily run](documentation/commandLineInterface.md#complete-daily-run).
 
 ### Canonical commands
 
@@ -87,12 +101,12 @@ complete syntax and compatibility policy.
 ### Organise video files
 
 ```bash
-python -m organiseMyVideo
-python -m organiseMyVideo --source /path/to/staging
-python -m organiseMyVideo --source /path/to/staging --confirm
-python -m organiseMyVideo --source /path/to/staging --auto --confirm
+python -m organiseMyVideo media organise
+python -m organiseMyVideo media organise --source /path/to/staging
+python -m organiseMyVideo media organise --source /path/to/staging --confirm
+python -m organiseMyVideo media organise --source /path/to/staging --auto --confirm
 python -m organiseMyVideo --rescan --confirm
-python -m organiseMyVideo --debug
+python -m organiseMyVideo media organise --debug
 ```
 
 By default the script runs in **dry-run** mode. Add `--confirm` to actually make changes.

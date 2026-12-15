@@ -92,6 +92,8 @@ class VideoOrganizer(
         self._movieMetadataFetcher = None
         self.tvdbApiKeyPrompt = None
         self._tvdbApiKeyPromptAttempted = False
+        # An unattended (--auto) run must never wait for an answer.
+        self.unattended = False
         self.summaryReportPath = None
         self.summaryReportMode = None
         self._summaryTransfers = []
@@ -99,6 +101,7 @@ class VideoOrganizer(
         self._summaryCleanupTasks = []
         self._summaryDuplicateTvShows = []
         self._summaryInvestigations = []
+        self._summarySkippedQuestions = []
         self._resetIgnoredDuplicateTvShowGroups = None
 
     def _resetTvShowMatchesFilter(self, showName: str, showFilter: str | None) -> bool:
@@ -110,7 +113,7 @@ class VideoOrganizer(
         return bool(filterKey and filterKey in showKey)
 
     def _shouldPromptInteractively(self) -> bool:
-        """Never ask mutation questions while the organizer is in dry-run mode."""
-        if self.dryRun:
+        """Never ask mutation questions in a dry run or an unattended run."""
+        if self.dryRun or self.unattended:
             return False
         return super()._shouldPromptInteractively()

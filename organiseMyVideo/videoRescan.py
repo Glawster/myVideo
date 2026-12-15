@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Iterable, Optional, TextIO
 
 from .constants import APP_CONFIG_FILE, VIDEO_EXTENSIONS
+from .userQuit import UserQuit
 from organiseMyProjects.logUtils import getLogger  # type: ignore
 
 logger = getLogger()
@@ -842,7 +843,7 @@ class VideoRescanMixin:
         )
         if shouldMerge in {"q", "quit"}:
             logger.info("user requested to quit")
-            sys.exit(0)
+            raise UserQuit()
         if shouldMerge != "y":
             self._rememberResetDuplicateTvShowGroupIsNotDuplicate(orderedShowNames)
             return None
@@ -1616,8 +1617,8 @@ class VideoRescanMixin:
                     self._enrichTvMetadata(resolvedTvInfo) or resolvedTvInfo
                 )
 
-        capitalisedShowName = self._capitaliseLowercaseTvShowTitle(
-            resolvedTvInfo.get("showName")
+        capitalisedShowName = self._showNameForFolder(
+            resolvedTvInfo.get("showName"), showDir, dropYear=False
         )
         needsShowTitleNormalisation = capitalisedShowName != resolvedTvInfo.get(
             "showName"
@@ -1729,6 +1730,7 @@ class VideoRescanMixin:
         self._recordSummaryDuplicateTvShow(label, displayPaths)
 
         if not self._shouldPromptInteractively():
+            self._skipQuestion("Merge these TV show folders?", *displayPaths)
             return
 
         shouldMerge = self._readMenuChoice(
@@ -1738,7 +1740,7 @@ class VideoRescanMixin:
         )
         if shouldMerge in {"q", "quit"}:
             logger.info("user requested to quit")
-            sys.exit(0)
+            raise UserQuit()
         if shouldMerge != "y":
             return
 
@@ -1832,6 +1834,11 @@ class VideoRescanMixin:
                     duplicateAnalysis["duplicateGroups"]
                 )
 
+                for group in duplicateGroups:
+                    self._skipQuestion(
+                        "Merge these TV show folders?",
+                        *(str(tvDir / name) for name in sorted(group)),
+                    )
                 if self._shouldPromptInteractively():
                     self._mergeResetDuplicateTvShowFolders(
                         tvDir,
