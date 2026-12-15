@@ -14,6 +14,51 @@ Both call `organiseMyVideo.__main__:main`. The application uses
 configuration files in its documented user-state locations. Importing the
 package must not copy, move, rename, or delete media.
 
+## Complete daily run
+
+With no command, `organiseMyVideo` runs the whole daily workflow
+([REQ-053](../project/requirements/features/053-completeDailyRun.md)):
+
+```bash
+organiseMyVideo            # dry run of every step
+organiseMyVideo --confirm  # every step for real
+```
+
+The steps run in this order, each exactly as its own command would:
+
+1. `media clean`
+2. `media organise --rugby`
+3. `media organise`
+4. `media organise --adult`
+5. `torrent maintain`
+
+A closing `COMPLETE RUN` box lists each step as `ok`, `skipped`, `failed (N)`
+or `cancelled`, and how many library stores are not mounted. The reasons and
+paths follow the box as warnings, so the box stays narrow. A failed step does not stop the later steps, and the run then exits
+with status 1. Ctrl+C stops the whole run. The rugby step is skipped when the
+rugby store is missing, and the adult step when its source or destination is
+missing, such as when the encrypted volume is not mounted.
+
+Before the first step, every configured library store is checked: each
+`movies` and `tv` folder in `storage_locations`, the rugby store and the adult
+destination. A store whose folder is missing or empty gets a warning such as
+`movie store not found, is its disk mounted? /mnt/raid/Movies`. The run still
+goes ahead, but a movie or TV store that is not mounted cannot be searched for
+films already filed, so check the plan before using `--confirm`. Every command
+that loads the movie and TV stores gives the same warning, once.
+
+- `--auto` runs `media organise` without questions. Without it, the run needs a
+  terminal, and `media organise` asks before each movie file replacement.
+- `-s PATH` is passed to the clean, rugby, organise and torrent steps instead of
+  `source` in `config.json`. The adult step always uses its own folders.
+- `--refresh` and `--key` are passed to `media organise`; `--debug` and
+  `--quiet` to every step.
+
+In a dry run each step sees the staging folder as it is now, so a later step
+may list items that an earlier step would have moved or quarantined. Each
+command can still be run on its own, for example to resolve a held rugby match
+with `--fixture` or to replace files with `media organise --auto --replace`.
+
 ## Canonical commands
 
 New scripts and documentation should use the object/action hierarchy:
@@ -380,14 +425,15 @@ renamed them, was withdrawn in
 
 ## Compatibility interface
 
-The previous flags and the no-command organiser form remain supported without
-deprecation warnings during Phase 3. `--clean`, `--rescan`, `--movie`, `--video`
+The previous flags remain supported without deprecation warnings during
+Phase 3. The no-command form now runs the complete daily run described above,
+which includes `media organise` as one of its steps; `--source`, `--auto`,
+`--refresh` and `--key` still apply to that step. `--clean`, `--rescan`, `--movie`, `--video`
 and `--torrent` no longer appear in help, because `media clean`, `library rescan`
 and `torrent maintain` replace them. Given after a command, such as
 `media organise --clean`, they stop with the command to use. Examples include:
 
 ```bash
-organiseMyVideo --source SOURCE
 organiseMyVideo --source SOURCE --clean
 organiseMyVideo --source SOURCE --rescan --movie
 organiseMyVideo --source SOURCE --torrent --clean

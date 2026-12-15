@@ -40,6 +40,20 @@ The README is the canonical entry point for repository documentation. The living
 
 ## Usage
 
+### Complete daily run
+
+```bash
+organiseMyVideo            # dry run of the whole daily workflow
+organiseMyVideo --confirm  # run it for real
+```
+
+With no command, `organiseMyVideo` runs `media clean`, `media organise --rugby`,
+`media organise`, `media organise --adult` and `torrent maintain` in turn, then
+shows a summary of each step. The adult step is skipped when the encrypted
+volume is not mounted. Add `--auto` to organise without questions. Each command
+below can still be run on its own. See the
+[complete daily run](documentation/commandLineInterface.md#complete-daily-run).
+
 ### Canonical commands
 
 Use the object/action command hierarchy for new invocations:
@@ -87,12 +101,12 @@ complete syntax and compatibility policy.
 ### Organise video files
 
 ```bash
-python -m organiseMyVideo
-python -m organiseMyVideo --source /path/to/staging
-python -m organiseMyVideo --source /path/to/staging --confirm
-python -m organiseMyVideo --source /path/to/staging --auto --confirm
+python -m organiseMyVideo media organise
+python -m organiseMyVideo media organise --source /path/to/staging
+python -m organiseMyVideo media organise --source /path/to/staging --confirm
+python -m organiseMyVideo media organise --source /path/to/staging --auto --confirm
 python -m organiseMyVideo --rescan --confirm
-python -m organiseMyVideo --debug
+python -m organiseMyVideo media organise --debug
 ```
 
 By default the script runs in **dry-run** mode. Add `--confirm` to actually make changes.

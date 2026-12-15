@@ -6698,7 +6698,9 @@ def testMainCtrlCExitsCleanly(caplog: pytest.LogCaptureFixture):
     assert "organiseMyVideo complete" not in caplog.text
 
 
-def testMainLogsStartupProgressBeforeProcessing(caplog: pytest.LogCaptureFixture):
+def testMainLogsStartupProgressBeforeProcessing(
+    caplog: pytest.LogCaptureFixture, tmp_path: Path
+):
     """CLI startup should log source/mode progress before processing begins."""
     organizerInstance = MagicMock()
 
@@ -6707,26 +6709,26 @@ def testMainLogsStartupProgressBeforeProcessing(caplog: pytest.LogCaptureFixture
     ) as mockOrganizer:
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "--source", "/tmp/source"],
+            ["organiseMyVideo", "media", "organise", "--source", str(tmp_path)],
         ):
             with caplog.at_level("INFO"):
                 omv_main.main()
 
     mockOrganizer.assert_called_once_with(
-        sourceDir="/tmp/source",
+        sourceDir=str(tmp_path),
         dryRun=True,
         refreshMetadataLibrary=False,
         useCurses=True,
     )
     organizerInstance.processFiles.assert_called_once_with(interactive=True)
-    assert "source directory: /tmp/source" in caplog.text
+    assert f"source directory: {tmp_path}" in caplog.text
     assert "mode: process" in caplog.text
     assert "initializing video organizer..." in caplog.text
     assert "...video organizer initialized" in caplog.text
     assert "running file organisation mode..." in caplog.text
 
 
-def testMainPassesRefreshFlagToOrganizer():
+def testMainPassesRefreshFlagToOrganizer(tmp_path: Path):
     organizerInstance = MagicMock()
 
     with patch(
@@ -6736,22 +6738,24 @@ def testMainPassesRefreshFlagToOrganizer():
             "sys.argv",
             [
                 "organiseMyVideo",
+                "media",
+                "organise",
                 "--source",
-                "/tmp/source",
+                str(tmp_path),
                 "--refresh",
             ],
         ):
             omv_main.main()
 
     mockOrganizer.assert_called_once_with(
-        sourceDir="/tmp/source",
+        sourceDir=str(tmp_path),
         dryRun=True,
         refreshMetadataLibrary=True,
         useCurses=True,
     )
 
 
-def testMainAutoModeDisablesPromptsAndSetsSummaryPath():
+def testMainAutoModeDisablesPromptsAndSetsSummaryPath(tmp_path: Path):
     organizerInstance = MagicMock()
 
     with patch(
@@ -6759,12 +6763,12 @@ def testMainAutoModeDisablesPromptsAndSetsSummaryPath():
     ) as mockOrganizer:
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "--source", "/tmp/source", "--auto"],
+            ["organiseMyVideo", "media", "organise", "-s", str(tmp_path), "--auto"],
         ):
             omv_main.main()
 
     mockOrganizer.assert_called_once_with(
-        sourceDir="/tmp/source",
+        sourceDir=str(tmp_path),
         dryRun=True,
         refreshMetadataLibrary=False,
         useCurses=True,

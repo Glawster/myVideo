@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Iterable, List, Tuple, Optional, TextIO
 
 from .constants import APP_CONFIG_FILE, VIDEO_EXTENSIONS
+from .libraryStores import storeProblem, storeWarnOnce
 from organiseMyProjects.logUtils import getLogger  # type: ignore
 
 from .incomingNames import (
@@ -96,10 +97,14 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
                 if not isinstance(value, str) or not value.strip():
                     continue
                 storageDir = _FILESYSTEM_PATH(value).expanduser()
-                if not storageDir.is_dir():
+                problem = storeProblem(storageDir)
+                if problem is not None and storeWarnOnce(storageDir):
                     logger.warning(
-                        "configured storage location missing: %s", storageDir
+                        "library store %s, is its disk mounted? %s",
+                        problem,
+                        storageDir,
                     )
+                if not storageDir.is_dir():
                     continue
                 storageDirs.append(storageDir)
             return sorted(set(storageDirs))

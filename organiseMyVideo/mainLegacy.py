@@ -285,7 +285,12 @@ def _misplacedLegacyFlag(argv: Sequence[str]) -> Optional[tuple[str, str]]:
 def buildParser(*, internalCamera: bool = False) -> argparse.ArgumentParser:
     """Return the public CLI parser, including the grok subcommand."""
     parser = argparse.ArgumentParser(
-        description="Organize video files into movies and TV show directories",
+        description=(
+            "Organise video files into movie, TV, rugby and adult stores. With no "
+            "command, run the complete daily workflow: media clean, media organise "
+            "--rugby, media organise, media organise --adult and torrent maintain "
+            "(dry run unless --confirm)."
+        ),
         parents=[_buildSharedFlags()],
     )
     parser.add_argument(
@@ -402,7 +407,7 @@ def buildParser(*, internalCamera: bool = False) -> argparse.ArgumentParser:
         "--adult",
         action="store_true",
         help=(
-            "rename adult scenes to 'Studio - yyyymmdd - Performers - Title' and "
+            "rename adult scenes to 'Studio-yymmdd-Performers-Title' and "
             "file them by studio (default source: storage_locations.adultSource "
             "or /mnt/video/toMove)"
         ),
@@ -412,7 +417,7 @@ def buildParser(*, internalCamera: bool = False) -> argparse.ArgumentParser:
         action="store_true",
         help=(
             "file rugby matches into the rugby store as "
-            "'<competition>/<season>/<date> <Home> v <Away> - <Competition> <Round>', "
+            "'<competition>/<season>/<yymmdd> <Home> v <Away>-<Competition> <Round>', "
             "using fixtures from rugbyFixtures.json and cached website results"
         ),
     )
@@ -1358,6 +1363,193 @@ Folder errors:   {cleanStats['errors']}
     return 0
 
 
+_LEGACY_MODE_FLAGS = (
+    "clean",
+    "rescan",
+    "movie",
+    "video",
+    "torrent",
+    "grok",
+    "import_firefox_session",
+    "reset_grok",
+)
+
+
+def _isCompleteRun(args: argparse.Namespace) -> bool:
+    """Return True for a bare ``organiseMyVideo`` with no command or mode flag."""
+    if getattr(args, "command", None) is not None:
+        return False
+    return not any(getattr(args, flag, False) for flag in _LEGACY_MODE_FLAGS)
+
+
+def _completeRunSteps(args: argparse.Namespace) -> list[tuple[str, list[str], str]]:
+    """Return each daily step as (label, argv, reason it is skipped or "")."""
+    from .adultFiling import DEFAULT_ADULT_DESTINATION, DEFAULT_ADULT_SOURCE
+    from .rugbyFiling import DEFAULT_RUGBY_STORE
+
+    shared: list[str] = []
+    if args.confirm:
+        shared.append("--confirm")
+    if args.debug:
+        shared.append("--debug")
+    if args.quiet:
+        shared.append("--quiet")
+    # The legacy top-level -s has a built-in default; only a source the owner
+    # chose is passed on, so each step otherwise reads its own configuration.
+    source = (
+        ["-s", args.source] if args.source and args.source != _BUILT_IN_SOURCE else []
+    )
+    organise = ["media", "organise", *source]
+    if args.auto:
+        organise.append("--auto")
+    if args.refresh_metadata_library:
+        organise.append("--refresh")
+    keyPrefix = ["--key", args.key] if args.key is not None else []
+
+    rugbyStore = Path(_adultStorage(_RUGBY_STORE_KEY, DEFAULT_RUGBY_STORE)).expanduser()
+    adultSource = Path(
+        _adultStorage(_ADULT_SOURCE_KEY, DEFAULT_ADULT_SOURCE)
+    ).expanduser()
+    adultDestination = Path(
+        _adultStorage(_ADULT_DESTINATION_KEY, DEFAULT_ADULT_DESTINATION)
+    ).expanduser()
+    rugbySkip = "" if rugbyStore.is_dir() else f"rugby store not found: {rugbyStore}"
+    if not adultDestination.is_dir():
+        adultSkip = (
+            f"adult destination not available: {adultDestination} "
+            "(is the encrypted volume mounted?)"
+        )
+    elif not adultSource.is_dir():
+        adultSkip = f"adult source not found: {adultSource}"
+    else:
+        adultSkip = ""
+    return [
+        ("Clean", ["media", "clean", *source, *shared], ""),
+        (
+            "Rugby",
+            ["media", "organise", "--rugby", *source, *shared],
+            rugbySkip,
+        ),
+        ("Organise", [*keyPrefix, *organise, *shared], ""),
+        (
+            "Adult",
+            ["media", "organise", "--adult", *shared],
+            adultSkip,
+        ),
+        ("Torrent", ["torrent", "maintain", *source, *shared], ""),
+    ]
+
+
+def _runCompleteWorkflow(
+    parser: argparse.ArgumentParser, args: argparse.Namespace
+) -> int:
+    """Run every daily step in turn: clean, rugby, organise, adult, torrent.
+
+    Each step runs exactly as its own command would. A failed step is reported
+    and the remaining steps still run; Ctrl+C stops the whole run.
+    """
+    if not args.auto and not _stdinIsTerminal():
+        parser.error(
+            "organiseMyVideo asks questions while organising and needs a "
+            "terminal; add --auto to run unattended"
+        )
+    dryRun = not args.confirm
+    _configureLogging(args, dryRun)
+    unmounted = _completeRunStoresMissing()
+    _completeRunStoresWarn(unmounted)
+    steps = _completeRunSteps(args)
+    results: list[tuple[str, str]] = []
+    notes: list[str] = []
+    for number, (label, stepArgv, skipReason) in enumerate(steps, start=1):
+        if skipReason:
+            note = f"{label.lower()} skipped: {skipReason}"
+            logger.warning(note)
+            results.append((label, "skipped"))
+            notes.append(note)
+            continue
+        drawBox(f"STEP {number} OF {len(steps)}: {label.upper()}\n")
+        try:
+            status = main(stepArgv)
+        except SystemExit as exit:
+            status = exit.code if isinstance(exit.code, int) else 2
+        _configureLogging(args, dryRun)
+        if status == 130:
+            results.append((label, "cancelled"))
+            _completeRunClose(results, dryRun, unmounted, notes)
+            return 130
+        results.append((label, "ok" if status == 0 else f"failed ({status})"))
+    _completeRunClose(results, dryRun, unmounted, notes)
+    return 1 if any(result.startswith("failed") for _, result in results) else 0
+
+
+def _completeRunSummary(
+    results: list[tuple[str, str]],
+    dryRun: bool,
+    unmounted: Sequence[tuple[str, Path, str]] = (),
+) -> str:
+    """Return the closing summary box: one short line for each step."""
+    rows = [(f"{label}:", result) for label, result in results]
+    if unmounted:
+        rows.append(("Not mounted:", str(len(unmounted))))
+    width = max(len(label) for label, _ in rows)
+    heading = "COMPLETE RUN" + (" (DRY RUN)" if dryRun else "")
+    body = "".join(f"{label:<{width}}  {value}\n" for label, value in rows)
+    return f"{heading}\n{body}"
+
+
+def _completeRunStoresWarn(unmounted: Sequence[tuple[str, Path, str]]) -> None:
+    for kind, path, problem in unmounted:
+        logger.warning("%s store %s, is its disk mounted? %s", kind, problem, path)
+
+
+def _completeRunClose(
+    results: list[tuple[str, str]],
+    dryRun: bool,
+    unmounted: Sequence[tuple[str, Path, str]],
+    notes: list[str],
+) -> None:
+    """Show the summary box, then the details that would make it too wide."""
+    drawBox(_completeRunSummary(results, dryRun, unmounted))
+    for note in notes:
+        logger.warning(note)
+    _completeRunStoresWarn(unmounted)
+
+
+def _completeRunStoresMissing() -> list[tuple[str, Path, str]]:
+    """Return each configured library store that looks unmounted."""
+    from .adultFiling import DEFAULT_ADULT_DESTINATION
+    from .libraryStores import storesMissing
+    from .rugbyFiling import DEFAULT_RUGBY_STORE
+
+    storage = _loadAppConfig(_getAppConfigPath()).get("storage_locations", {})
+    storage = storage if isinstance(storage, dict) else {}
+    stores: list[tuple[str, Path]] = []
+    for kind, key in (("movie", "movies"), ("TV", "tv")):
+        value = storage.get(key)
+        paths = [value] if isinstance(value, str) else value
+        if isinstance(paths, list):
+            stores += [
+                (kind, Path(path).expanduser())
+                for path in paths
+                if isinstance(path, str) and path.strip()
+            ]
+    stores.append(
+        (
+            "rugby",
+            Path(_adultStorage(_RUGBY_STORE_KEY, DEFAULT_RUGBY_STORE)).expanduser(),
+        )
+    )
+    stores.append(
+        (
+            "adult",
+            Path(
+                _adultStorage(_ADULT_DESTINATION_KEY, DEFAULT_ADULT_DESTINATION)
+            ).expanduser(),
+        )
+    )
+    return storesMissing(stores)
+
+
 def main(argv: Optional[Sequence[str]] = None, *, internalCamera: bool = False) -> int:
     """Run the command-line application and return a process status."""
     parser = buildParser(internalCamera=internalCamera)
@@ -1365,7 +1557,10 @@ def main(argv: Optional[Sequence[str]] = None, *, internalCamera: bool = False) 
     if misplaced is not None:
         flag, command = misplaced
         parser.error(f"{flag} is not an option here; use: omv {command}")
-    args = _normalizeArguments(parser.parse_args(argv))
+    parsed = parser.parse_args(argv)
+    if _isCompleteRun(parsed):
+        return _runCompleteWorkflow(parser, parsed)
+    args = _normalizeArguments(parsed)
     _validateArguments(parser, args)
 
     dryRun = not args.confirm
