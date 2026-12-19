@@ -80,7 +80,7 @@ note it in the summary text.
 - The names of all 14,728 library TV videos were parsed before and after. Only
   the 124 using ` - ` separators changed, and none became a rename candidate.
 - A full unattended dry run on 2026-12-15 planned no renames. An earlier one had
-  planned to drop the year from about 400 filed episodes, so library scans now
+  planned to drop the year from 565 filed episodes, so library scans now
   keep it.
 
 ## Traceability

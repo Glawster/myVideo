@@ -158,6 +158,17 @@ Mark a card missing:
 organiseMyVideo camera inventory --card 4 --set-location missing --confirm
 ```
 
+Remove a card's location once it is back in the drawer and no longer in use:
+
+```bash
+organiseMyVideo camera location --card 4 --unset
+```
+
+The card then has no active location, so its status falls back to `empty`,
+`to archive` or `available`. The change is saved at once, like `--set`. If
+nothing else in the catalogue records the card, for example it has never been
+inventoried, its number becomes free for the next new card.
+
 When scanning a card, metadata overrides such as brand remain source-scoped, for
 example:
 

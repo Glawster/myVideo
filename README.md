@@ -90,6 +90,7 @@ organiseMyVideo camera history --check
 organiseMyVideo camera history --card 12 --check
 organiseMyVideo camera location --card 12
 organiseMyVideo camera location --card 12 --set CarBMW
+organiseMyVideo camera location --card 12 --unset
 organiseMyVideo camera format --card 12
 organiseMyVideo camera format --card 12 --confirm
 ```
