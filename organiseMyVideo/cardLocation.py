@@ -9,7 +9,6 @@ from typing import Optional
 
 from .constants import CAMERA_INVENTORY_DATABASE
 
-
 CARD_LOCATION_SCHEMA = """
 CREATE TABLE IF NOT EXISTS cardLocation (
     cardId INTEGER PRIMARY KEY,
@@ -80,6 +79,37 @@ def cardLocationSummary(cardId: int, location: Optional[str]) -> str:
 
     value = location or "unknown"
     return f"CARD {cardId} LOCATION\n  Location:         {value}\n"
+
+
+def cardLocationUnset(
+    cardId: int,
+    *,
+    databasePath: Optional[Path] = None,
+    dryRun: bool = True,
+) -> bool:
+    """Remove the stored location for *cardId*.
+
+    Returns True when a location was recorded, so there was something to
+    remove, and False when the card had no location. A dry run reports the
+    same answer without changing the catalogue.
+    """
+
+    cardId = _cardIdValidate(cardId)
+    path = Path(databasePath) if databasePath else CAMERA_INVENTORY_DATABASE
+    # Nothing to remove when the card has no location, including when the
+    # catalogue or its table does not exist yet; never create either here.
+    if cardLocationGet(cardId, databasePath=path) is None:
+        return False
+    if dryRun:
+        return True
+
+    # The row itself is deleted, because the schema has no empty location.
+    # The card then reads as having no active location, so its lifecycle
+    # status falls back to its inventory and archive state.
+    with sqlite3.connect(path) as connection:
+        connection.execute("DELETE FROM cardLocation WHERE cardId = ?", (cardId,))
+        connection.commit()
+    return True
 
 
 def _cardIdValidate(cardId: int) -> int:

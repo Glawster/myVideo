@@ -1,6 +1,6 @@
 # Requirements
 
-Next available number: 057
+Next available number: 058
 
 Requirements created after adoption of the managed process are recorded here.
 Historical behaviour is not assigned invented retrospective requirements.
@@ -63,6 +63,7 @@ Historical behaviour is not assigned invented retrospective requirements.
 | 054 | [Unattended runs and TV filing fixes](features/054-unattendedAndTvFilingFixes.md) | `--auto` skips and notes questions it cannot resolve; TV episodes go into `Season N` under the right show, and ones already held stay in staging. | Completed | Not required | Not required |
 | 055 | [Year in folder names only](features/055-yearInFoldersOnly.md) | Remove the release year from movie and episode file names. Withdrawn before merging, because Plex does not display file names. | Withdrawn | Not required | Not required |
 | 056 | [Match show years however they are written](features/056-showYearMatching.md) | `Frasier.2023` is filed into `Frasier (2023)`, apart from `Frasier`, and new show folders bracket the year. | Completed | Not required | Not required |
+| 057 | [Unset a card location](features/057-cardLocationUnset.md) | `camera location --card N --unset` removes a card's recorded location. | Completed | Not required | Not required |
 
 ## Prompt index
 

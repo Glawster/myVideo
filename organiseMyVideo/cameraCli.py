@@ -164,15 +164,23 @@ def _cameraParserBuild(*, inheritedGlobals: bool = False) -> argparse.ArgumentPa
 
     locationParser = subparsers.add_parser(
         "location",
-        help="show or set a card's physical location",
-        description="Show or update the recorded physical storage location for one numbered card.",
+        help="show, set or unset a card's physical location",
+        description="Show, update or remove the recorded physical storage location for one numbered card.",
     )
     locationParser.add_argument("--card", type=_positiveCardId, required=True)
-    locationParser.add_argument(
+    # Setting and removing a location in one command would be contradictory.
+    locationChange = locationParser.add_mutually_exclusive_group()
+    locationChange.add_argument(
         "--set",
         dest="setLocation",
         metavar="LOCATION",
         help="set the current physical location",
+    )
+    locationChange.add_argument(
+        "--unset",
+        dest="unsetLocation",
+        action="store_true",
+        help="remove the recorded location, so the card has no active location",
     )
 
     if not inheritedGlobals:
@@ -504,7 +512,24 @@ def _cameraFormatRun(args: argparse.Namespace) -> int:
 
 
 def _cameraLocationRun(args: argparse.Namespace) -> int:
-    from .cardLocation import cardLocationGet, cardLocationSet, cardLocationSummary
+    from .cardLocation import (
+        cardLocationGet,
+        cardLocationSet,
+        cardLocationSummary,
+        cardLocationUnset,
+    )
+
+    if args.unsetLocation:
+        # Like --set, a location change is catalogue metadata and is saved
+        # straight away rather than waiting for --confirm.
+        removed = cardLocationUnset(
+            args.card,
+            databasePath=constants.CAMERA_INVENTORY_DATABASE,
+            dryRun=False,
+        )
+        print(cardLocationSummary(args.card, None), end="")
+        print(f"  Removed:          {'yes' if removed else 'no location was set'}")
+        return 0
 
     if args.setLocation is None:
         print(
