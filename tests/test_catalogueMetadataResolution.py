@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import metadata as metadataModule
-from organiseMyVideo.mediaCatalogue import MediaCatalogue
-from organiseMyVideo.video import VideoMixin
+from myVideo import metadata as metadataModule
+from myVideo.mediaCatalogue import MediaCatalogue
+from myVideo.video import VideoMixin
 
 
 @pytest.fixture(autouse=True)

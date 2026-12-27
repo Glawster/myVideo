@@ -630,7 +630,7 @@ def rugbyResultsReaders() -> list[RugbyResultsReader]:
 
 def _fetchPage(url: str) -> str:
     request = urllib.request.Request(
-        url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) organiseMyVideo"}
+        url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) myVideo"}
     )
     with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
         return response.read().decode("utf-8", errors="replace")

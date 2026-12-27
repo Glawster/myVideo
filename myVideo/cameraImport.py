@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 import shutil
 import uuid
 from dataclasses import dataclass
@@ -15,10 +14,9 @@ from typing import Callable, Optional
 
 from .cameraPlan import CameraImportPlanner, ImportOperation, ImportPlan
 from .cameraSnapshot import cameraSnapshotMatch
-from .constants import CAMERA_INVENTORY_DATABASE
+from .constants import CAMERA_CARD_LABEL_PATTERN, CAMERA_INVENTORY_DATABASE
 from .filesystemOperations import FilesystemOperations
 
-CARD_LABEL_PATTERN = re.compile(r"^organiseMyVideo\.(\d{3,})$")
 CameraImportProgress = Callable[[int, int, str], None]
 
 
@@ -259,7 +257,7 @@ class CameraImporter:
 
 
 def cameraCardIdResolve(source: Path) -> Optional[int]:
-    """Resolve an ``organiseMyVideo.NNN`` card identity above *source*."""
+    """Resolve a ``myVideo.NNN`` card identity above *source*."""
 
     current = Path(source).expanduser().resolve()
     if current.is_file():
@@ -273,7 +271,7 @@ def cameraCardIdResolve(source: Path) -> Optional[int]:
         for path in children:
             if not path.is_file():
                 continue
-            match = CARD_LABEL_PATTERN.fullmatch(path.name)
+            match = CAMERA_CARD_LABEL_PATTERN.fullmatch(path.name)
             if match is None:
                 continue
             cardId = _cardLabelIdRead(path, int(match.group(1)))
@@ -316,7 +314,7 @@ def cameraImportRun(
         )
     if not dryRun and cardId is None:
         raise RuntimeError(
-            "confirmed camera import requires a numbered organiseMyVideo card label"
+            "confirmed camera import requires a numbered myVideo card label"
         )
     planner = CameraImportPlanner(
         goproDestination=Path(goproDestination),

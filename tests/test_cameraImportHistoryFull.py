@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
-from organiseMyVideo import constants
-from organiseMyVideo.cameraImport import CameraImportHistoryRecord
-from organiseMyVideo.cameraImportHistoryView import cameraImportHistoryFullSummary
+import myVideo.__main__ as applicationMain
+from myVideo import constants
+from myVideo.cameraImport import CameraImportHistoryRecord
+from myVideo.cameraImportHistoryView import cameraImportHistoryFullSummary
 
 
 def _manifestWrite(path: Path, *, cardId: int = 4) -> None:
@@ -118,7 +118,7 @@ def testCameraHistoryShowsManifestDetail(
     monkeypatch: pytest.MonkeyPatch,
     capsys,
 ):
-    state = tmp_path / "state" / "organiseMyVideo"
+    state = tmp_path / "state" / "myVideo"
     manifest = state / "cameraImports" / "camera-import-1.json"
     _manifestWrite(manifest, cardId=4)
     monkeypatch.setattr(constants, "applicationStateDirectory", lambda: state)

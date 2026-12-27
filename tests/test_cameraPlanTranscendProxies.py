@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from organiseMyVideo.cameraPlan import CameraImportPlanner
+from myVideo.cameraPlan import CameraImportPlanner
 
 
 def _planner(tmpPath: Path) -> CameraImportPlanner:

@@ -12,7 +12,7 @@ following [ADR-008](../project/adr/008-sqliteMediaCatalogue.md).
 
 ## Outcome
 
-`organiseMyVideo` keeps one SQLite catalogue as the record the UI should
+`myVideo` keeps one SQLite catalogue as the record the UI should
 query. Library scans refresh movie and TV rows. Confirmed camera inventory
 appends card snapshots, including dash-cam cards. Home-video rows
 ([REQ-014](../project/requirements/features/014-homeVideoCatalogue.md))
@@ -23,10 +23,10 @@ use the same file once implemented.
 ## File
 
 ```text
-$XDG_STATE_HOME/organiseMyVideo/mediaCatalogue.sqlite
+$XDG_STATE_HOME/myVideo/mediaCatalogue.sqlite
 ```
 
-Default: `~/.local/state/organiseMyVideo/mediaCatalogue.sqlite`.
+Default: `~/.local/state/myVideo/mediaCatalogue.sqlite`.
 
 Tables use camelCase names: `cardInventory`, `cardInventoryFile`,
 `movieItem`, `tvSeries`, `tvEpisode`, `catalogueScanRoot`, and
@@ -134,10 +134,10 @@ SQLite titles, show names, season numbers and episode titles are never reused.
 Show and movie folders absent from an authoritatively listed root are marked
 stale and removed by the next scan. Episode rows under a TV directory that could not be read stay
 as they were. Paths whose root was not listed stay as they were, unless the root
-has been retired. When organiseMyVideo itself
+has been retired. When myVideo itself
 moves a catalogued folder or file, the destination becomes current and receives
 provider IDs that the destination does not already have; the old path remains
-as stale until the next scan. A path renamed outside organiseMyVideo does not
+as stale until the next scan. A path renamed outside myVideo does not
 inherit the old path's IDs, and those IDs are removed with the stale row.
 
 [REQ-019](../project/requirements/features/019-catalogueMetadataResolution.md)

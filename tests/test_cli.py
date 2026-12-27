@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
+import myVideo.__main__ as applicationMain
 
 
 @pytest.mark.parametrize(
@@ -46,7 +46,7 @@ def testCanonicalAndLegacyArgumentsSelectEquivalentModes(legacy, canonical, mode
 def testCanonicalOrganiseDispatchesThroughExistingService(tmp_path: Path):
     organizer = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer) as constructor:
+    with patch("myVideo.VideoOrganizer", return_value=organizer) as constructor:
         status = applicationMain.main(["media", "organise", str(tmp_path)])
 
     assert status == 0
@@ -62,7 +62,7 @@ def testCanonicalOrganiseDispatchesThroughExistingService(tmp_path: Path):
 def testMediaScanDispatchesBothLibrariesThroughExistingService(tmp_path: Path):
     organizer = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         status = applicationMain.main(["media", "scan", "--source", str(tmp_path)])
 
     assert status == 0
@@ -74,7 +74,7 @@ def testMediaScanDispatchesBothLibrariesThroughExistingService(tmp_path: Path):
 def testMediaScanShowTargetsOneTvShowAcrossRoots(tmp_path: Path):
     organizer = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         status = applicationMain.main(
             ["media", "scan", "--source", str(tmp_path), "--show", "Farscape"]
         )
@@ -88,7 +88,7 @@ def testMediaScanShowTargetsOneTvShowAcrossRoots(tmp_path: Path):
 def testMediaScanAllRequestsDeepIntegrityPass(tmp_path: Path):
     organizer = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         status = applicationMain.main(
             ["media", "scan", "--source", str(tmp_path), "--all"]
         )
@@ -105,9 +105,7 @@ def testMediaScanUsesConfiguredSourceWhenOverrideIsOmitted(tmp_path: Path):
     configPath.write_text(json.dumps({"source": str(tmp_path)}), encoding="utf-8")
 
     with patch.object(applicationMain, "APP_CONFIG_FILE", configPath):
-        with patch(
-            "organiseMyVideo.VideoOrganizer", return_value=organizer
-        ) as constructor:
+        with patch("myVideo.VideoOrganizer", return_value=organizer) as constructor:
             status = applicationMain.main(["media", "scan"])
 
     assert status == 0
@@ -141,9 +139,7 @@ def testStagingCommandsUseConfiguredSourceWhenOmitted(
     configPath.write_text(json.dumps({"source": str(staging)}), encoding="utf-8")
 
     with patch.object(applicationMain, "APP_CONFIG_FILE", configPath):
-        with patch(
-            "organiseMyVideo.VideoOrganizer", return_value=organizer
-        ) as constructor:
+        with patch("myVideo.VideoOrganizer", return_value=organizer) as constructor:
             status = applicationMain.main(command)
 
     assert status == 0
@@ -175,9 +171,7 @@ def testStagingCommandsPreferExplicitSourceOverConfig(
     )
 
     with patch.object(applicationMain, "APP_CONFIG_FILE", configPath):
-        with patch(
-            "organiseMyVideo.VideoOrganizer", return_value=organizer
-        ) as constructor:
+        with patch("myVideo.VideoOrganizer", return_value=organizer) as constructor:
             status = applicationMain.main(command + sourceArguments + ["--quiet"])
 
     assert status == 0
@@ -188,11 +182,11 @@ def testOrganiseWithoutTerminalFailsBeforeOrganizerConstruction(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ):
     """Filing without a terminal stops at once instead of at its first question."""
-    from organiseMyVideo import mainLegacy
+    from myVideo import mainLegacy
 
     monkeypatch.setattr(mainLegacy, "_stdinIsTerminal", lambda: False)
 
-    with patch("organiseMyVideo.VideoOrganizer") as constructor:
+    with patch("myVideo.VideoOrganizer") as constructor:
         with pytest.raises(SystemExit) as error:
             applicationMain.main(["media", "organise", str(tmp_path)])
 
@@ -205,12 +199,12 @@ def testOrganiseAutoRunsWithoutTerminal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     """--auto asks nothing, so it needs no terminal."""
-    from organiseMyVideo import mainLegacy
+    from myVideo import mainLegacy
 
     monkeypatch.setattr(mainLegacy, "_stdinIsTerminal", lambda: False)
     organizer = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         status = applicationMain.main(["media", "organise", str(tmp_path), "--auto"])
 
     assert status == 0
@@ -220,7 +214,7 @@ def testOrganiseAutoRunsWithoutTerminal(
 def testCanonicalMissingSourceFailsBeforeOrganizerConstruction(tmp_path: Path):
     missing = tmp_path / "missing"
 
-    with patch("organiseMyVideo.VideoOrganizer") as constructor:
+    with patch("myVideo.VideoOrganizer") as constructor:
         with pytest.raises(SystemExit) as error:
             applicationMain.main(["media", "organise", str(missing)])
 
@@ -229,7 +223,7 @@ def testCanonicalMissingSourceFailsBeforeOrganizerConstruction(tmp_path: Path):
 
 
 def testConflictingLegacyModesFailBeforeOrganizerConstruction():
-    with patch("organiseMyVideo.VideoOrganizer") as constructor:
+    with patch("myVideo.VideoOrganizer") as constructor:
         with pytest.raises(SystemExit) as error:
             applicationMain.main(["--rescan", "--torrent"])
 
@@ -258,7 +252,7 @@ def testEntryPointConfiguresEstablishedLogging(tmp_path: Path):
     organizer = MagicMock()
     configuredLogger = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         with patch.object(
             applicationMain, "getLogger", return_value=configuredLogger
         ) as getLogger:
@@ -276,7 +270,7 @@ def testHandledGalleryFailureReturnsNonzeroStatus():
     gallery = MagicMock()
     gallery.downloadGeneratedMedia.side_effect = RuntimeError("gallery unavailable")
 
-    with patch("organiseMyVideo.grokGallery.GrokGallery", return_value=gallery):
+    with patch("myVideo.grokGallery.GrokGallery", return_value=gallery):
         status = applicationMain.main(["grok", "--scan"])
 
     assert status == 1
@@ -305,7 +299,7 @@ def testGrokResetDispatchesToGalleryService():
     gallery = MagicMock()
     gallery.resetGrokConfig.return_value = {"deleted": [], "notFound": []}
 
-    with patch("organiseMyVideo.grokGallery.GrokGallery", return_value=gallery):
+    with patch("myVideo.grokGallery.GrokGallery", return_value=gallery):
         status = applicationMain.main(["grok", "--reset", "--confirm"])
 
     assert status == 0
@@ -341,7 +335,7 @@ def testCameraArchiveRejectsPositionalSource(tmp_path: Path):
 def testCameraArchiveMissingSourceFailsBeforeService(tmp_path: Path):
     missing = tmp_path / "missing"
 
-    with patch("organiseMyVideo.cameraImport.cameraImportRun") as importRun:
+    with patch("myVideo.cameraImport.cameraImportRun") as importRun:
         with pytest.raises(SystemExit) as error:
             applicationMain.main(["camera", "archive", "-s", str(missing)])
 
@@ -355,7 +349,7 @@ def testCameraScanDryRunDoesNotWriteDatabase(
 ):
     from cameraFixtures import cardTreeBuild
 
-    from organiseMyVideo import constants
+    from myVideo import constants
 
     databasePath = tmp_path / "mediaCatalogue.sqlite"
     monkeypatch.setattr(constants, "CAMERA_INVENTORY_DATABASE", databasePath)
@@ -373,9 +367,9 @@ def testCameraScanConfirmPersistsAndShowReadsLatest(
 ):
     from cameraFixtures import cardTreeBuild
 
-    from organiseMyVideo import constants
-    from organiseMyVideo.cameraInventory import CameraInventory
-    from organiseMyVideo.constants import cameraCardLabelFilename
+    from myVideo import constants
+    from myVideo.cameraInventory import CameraInventory
+    from myVideo.constants import cameraCardLabelFilename
 
     databasePath = tmp_path / "mediaCatalogue.sqlite"
     monkeypatch.setattr(constants, "CAMERA_INVENTORY_DATABASE", databasePath)
@@ -404,9 +398,9 @@ def testPackageImportDoesNotMutateMedia(tmp_path: Path):
     media = tmp_path / "camera-original.mp4"
     media.write_bytes(b"original-media")
 
-    import organiseMyVideo
+    import myVideo
 
-    importlib.reload(organiseMyVideo)
+    importlib.reload(myVideo)
 
     assert media.read_bytes() == b"original-media"
 
@@ -426,8 +420,8 @@ def testVerboseOptionIsRejected(prefix):
 def testCameraLabelPermissionFailurePreservesInventory(tmp_path, monkeypatch, capsys):
     from cameraFixtures import cardTreeBuild
 
-    from organiseMyVideo import constants
-    from organiseMyVideo.filesystemOperations import FilesystemOperations
+    from myVideo import constants
+    from myVideo.filesystemOperations import FilesystemOperations
 
     card = cardTreeBuild(tmp_path / "card")
 
@@ -441,15 +435,13 @@ def testCameraLabelPermissionFailurePreservesInventory(tmp_path, monkeypatch, ca
 
     assert status == 0
     output = capsys.readouterr().out
-    assert "organiseMyVideo.002 could not be written" in output
+    assert "myVideo.002 could not be written" in output
     assert "inventory snapshot was stored in the database" in output
     assert constants.CAMERA_INVENTORY_DATABASE.exists()
-    assert not (card / "organiseMyVideo.002").exists()
+    assert not (card / "myVideo.002").exists()
 
 
-@pytest.mark.parametrize(
-    "entrypoint", ["organiseMyVideo.cli", "organiseMyVideo.__main__"]
-)
+@pytest.mark.parametrize("entrypoint", ["myVideo.cli", "myVideo.__main__"])
 def testDebugPreservesCameraHelp(entrypoint, capsys):
     run = importlib.import_module(entrypoint).main
     outputs = []
@@ -482,7 +474,7 @@ def testObsoleteCameraCommandsAreNotPublic(prefix, obsolete):
 def testCameraDebugOnlyChangesLogging(arguments):
     import logging
 
-    with patch("organiseMyVideo.cameraCli._cameraListRun", return_value=0) as action:
+    with patch("myVideo.cameraCli._cameraListRun", return_value=0) as action:
         with patch.object(applicationMain, "getLogger") as logger:
             assert applicationMain.main(arguments) == 0
     action.assert_called_once_with()
@@ -497,8 +489,8 @@ def testGlobalConfirmationSurvivesCameraSubparser():
 
 
 def testDebugPreservesMediaLocateDispatch():
-    from organiseMyVideo.cli import main
+    from myVideo.cli import main
 
-    with patch("organiseMyVideo.cli.locateMedia", return_value=[]) as locate:
+    with patch("myVideo.cli.locateMedia", return_value=[]) as locate:
         assert main(["--debug", "media", "locate", "Example"]) == 1
     locate.assert_called_once_with("Example", includeStale=False)

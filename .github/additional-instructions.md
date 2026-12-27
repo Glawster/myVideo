@@ -1,4 +1,4 @@
-# Additional agent instructions for organiseMyVideo
+# Additional agent instructions for myVideo
 
 ## Project-specific information
 
@@ -8,10 +8,11 @@ movies, TV episodes, music, and torrent downloads. The shared rules in
 requirements work follow `documentation/repositoryLayout.md` and
 `documentation/requirementsManagement.md`.
 
-The existing `organiseMyVideo/` package is this repository's source-package
-directory. Keep its root launcher behaviour through `python -m organiseMyVideo`;
-do not add a placeholder `main.py` or move the package solely to match the
-generic layout example.
+The application is called myVideo and its command is `myvideo` (lowercase). The
+`myVideo/` package is the source-package directory and also runs through
+`python -m myVideo`; do not add a placeholder `main.py`. It was called
+organiseMyVideo until REQ-058: records under `project/` keep that name as
+history, and old card labels and quarantine folders must stay recognised.
 
 ## Safety and file operations
 

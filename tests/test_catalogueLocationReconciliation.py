@@ -6,19 +6,19 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo.cli import _runMediaLocate
-from organiseMyVideo.filesystemOperations import FilesystemOperations
-from organiseMyVideo.mediaCatalogue import (
+from myVideo.cli import _runMediaLocate
+from myVideo.filesystemOperations import FilesystemOperations
+from myVideo.mediaCatalogue import (
     LOCATION_STATES,
     MediaCatalogue,
     TvEpisodeCatalogueRecord,
     TvSeriesCatalogueRecord,
     catalogueSchemaApply,
 )
-from organiseMyVideo.mediaLocate import locateTvShow
-from organiseMyVideo.mediaMerge import TvLibraryMerger
-from organiseMyVideo.showFolders import normaliseTvShowFolderNames
-from organiseMyVideo.tvLibraryScan import scanTvLibrary
+from myVideo.mediaLocate import locateTvShow
+from myVideo.mediaMerge import TvLibraryMerger
+from myVideo.showFolders import normaliseTvShowFolderNames
+from myVideo.tvLibraryScan import scanTvLibrary
 
 
 def _show(root: Path, name: str) -> Path:
@@ -368,7 +368,7 @@ def testUnreadableShowSubtreeDoesNotMarkExistingEpisodesStale(
     other.joinpath("Pitt.S01E01.mkv").unlink()
     other.rmdir()
 
-    from organiseMyVideo import mediaCatalogue as catalogueModule
+    from myVideo import mediaCatalogue as catalogueModule
 
     realWalk = os.walk
 
@@ -407,8 +407,8 @@ def testMergeReconcilesWhenNoGroupIsMerged(
 ):
     """A merge that moves nothing still retires a folder its roots listed away."""
 
-    from organiseMyVideo.mainLegacy import main
-    from organiseMyVideo.mediaMerge import TvMergeStats
+    from myVideo.mainLegacy import main
+    from myVideo.mediaMerge import TvMergeStats
 
     video1 = tmp_path / "video1" / "TV"
     video2 = tmp_path / "video2" / "TV"
@@ -431,13 +431,13 @@ def testMergeReconcilesWhenNoGroupIsMerged(
         def sourceLibraryOverlap(self):
             return None
 
-    monkeypatch.setattr("organiseMyVideo.VideoOrganizer", Organizer)
+    monkeypatch.setattr("myVideo.VideoOrganizer", Organizer)
     monkeypatch.setattr(
-        "organiseMyVideo.mediaMerge.mergeDuplicateTvShows",
+        "myVideo.mediaMerge.mergeDuplicateTvShows",
         lambda **kwargs: TvMergeStats(),
     )
     monkeypatch.setattr(
-        "organiseMyVideo.mediaMerge.mergeDuplicateMovies",
+        "myVideo.mediaMerge.mergeDuplicateMovies",
         lambda **kwargs: TvMergeStats(),
     )
 

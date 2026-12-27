@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo import movieIdentityReview, videoRescan
+from myVideo import VideoOrganizer
+from myVideo import movieIdentityReview, videoRescan
 
 
 class _TerminalBuffer(io.StringIO):

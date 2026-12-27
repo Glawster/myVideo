@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from organiseMyVideo import cameraImport as cameraImportModule
-from organiseMyVideo.cameraImport import CameraImporter
-from organiseMyVideo.cameraPlan import CameraImportPlanner
+from myVideo import cameraImport as cameraImportModule
+from myVideo.cameraImport import CameraImporter
+from myVideo.cameraPlan import CameraImportPlanner
 
 
 def testConfirmedImportRefusesInsufficientDestinationSpace(

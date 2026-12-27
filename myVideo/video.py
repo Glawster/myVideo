@@ -14,7 +14,12 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Iterable, List, Tuple, Optional, TextIO
 
-from .constants import APP_CONFIG_FILE, VIDEO_EXTENSIONS
+from .constants import (
+    APP_CONFIG_FILE,
+    QUARANTINE_FOLDER_NAME,
+    QUARANTINE_FOLDER_NAMES,
+    VIDEO_EXTENSIONS,
+)
 from .libraryStores import storeProblem, storeWarnOnce
 from organiseMyProjects.logUtils import getLogger  # type: ignore
 
@@ -1110,7 +1115,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
         summaryLabel = " ".join(
             part
             for part in (
-                "organiseMyVideo",
+                "myVideo",
                 runLabel,
                 reportMode,
                 "summary",
@@ -1436,7 +1441,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
 
         The shape matches the future scraper-oriented metadata model so that
         move logic can consume the same keys whether the files already exist on
-        disk or are generated later by organiseMyVideo.
+        disk or are generated later by myVideo.
 
         Args:
             sourceFile: Episode file whose show/season structure may contain
@@ -1566,7 +1571,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
 
         These hints help current move-time classification and naming decisions,
         and they also define the metadata shape future scraping code should
-        populate when organiseMyVideo starts generating MCM-style files itself.
+        populate when myVideo starts generating MCM-style files itself.
 
         TV hints are attempted first, then movie hints.
 
@@ -1922,7 +1927,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
             r"\b(\d{1,2})(?:[:.\s](\d{2}))?\s*([AP])\.?\s*M\.?(?=$|[^A-Za-z0-9])",
             re.IGNORECASE,
         )
-        timeRangeToken = "organisemyvideotimerange"
+        timeRangeToken = "myvideotimerange"
 
         matchedTime = False
 
@@ -2578,13 +2583,10 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
             path.resolve().relative_to(self.sourceDir.resolve())
         except ValueError:
             return False
-        return (
-            not any(
-                self.sourceDir.joinpath(*relative.parts[:index]).is_symlink()
-                for index in range(1, len(relative.parts) + 1)
-            )
-            and ".organiseMyVideo-quarantine" not in relative.parts
-        )
+        return not any(
+            self.sourceDir.joinpath(*relative.parts[:index]).is_symlink()
+            for index in range(1, len(relative.parts) + 1)
+        ) and QUARANTINE_FOLDER_NAMES.isdisjoint(relative.parts)
 
     def sourceLibraryOverlap(self) -> Optional[Path]:
         """Return a library store the source is, contains or lies inside."""
@@ -2718,7 +2720,7 @@ class VideoMixin(VideoRescanMixin, VideoMoveMixin):
                 # destination boundary as well as its source boundary.
                 quarantineRoot = (
                     self.filesystem.quarantineRoot
-                    or self.sourceDir / ".organiseMyVideo-quarantine"
+                    or self.sourceDir / QUARANTINE_FOLDER_NAME
                 )
                 Path(quarantineRoot).resolve().relative_to(self.sourceDir.resolve())
                 quarantinePath = self.filesystem.quarantine(

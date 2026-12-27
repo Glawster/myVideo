@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo.movieIdentity import (
+from myVideo.movieIdentity import (
     MovieIdentityDecision,
     movieFeatureLengthShort,
     movieIdentityMetadataSuspectReasons,
     movieIdentityReport,
 )
-from organiseMyVideo.movieIdentityReview import MovieIdentityReviewMixin
+from myVideo.movieIdentityReview import MovieIdentityReviewMixin
 
 
 def testPathLikeMcmTitleIsSuspectIdentityEvidence():

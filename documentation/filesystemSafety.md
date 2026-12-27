@@ -32,7 +32,7 @@ source remains intact.
 ## Quarantine
 
 Cleanup no longer permanently deletes media, torrent files, or Grok session
-files. It moves them directly into a `.organiseMyVideo-quarantine` directory
+files. It moves them directly into a `.myVideo-quarantine` directory
 on the owning source filesystem, without dated subfolders
 ([REQ-048](../project/requirements/features/048-flatQuarantine.md)). A name
 that is already taken gets a number before its extension, so a second
@@ -41,10 +41,10 @@ item was quarantined is recorded in the run log, not in the folder layout.
 
 A movie file replaced by `media organise`
 ([REQ-044](../project/requirements/features/044-replaceExistingMovieFile.md)) is
-quarantined in `.organiseMyVideo-quarantine` at the root of its own movie store,
+quarantined in `.myVideo-quarantine` at the root of its own movie store,
 so the move stays on one filesystem. Library scans and the catalogue skip hidden
 folders, so the quarantine is never read as a movie. Each replacement is also
-recorded in `~/.local/state/organiseMyVideo/movieReplacements.jsonl` with the
+recorded in `~/.local/state/myVideo/movieReplacements.jsonl` with the
 quarantined path and SHA-256 checksums.
 
 Quarantined content is eligible for a future explicit purge after 30 days, but

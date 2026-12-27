@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo.mediaCatalogue import MediaCatalogue, TvSeriesCatalogueRecord
+from myVideo import VideoOrganizer
+from myVideo.mediaCatalogue import MediaCatalogue, TvSeriesCatalogueRecord
 
 
 def testTargetedTvFilterMatchesLongShowName():

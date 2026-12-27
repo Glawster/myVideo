@@ -1,5 +1,5 @@
 """
-Stub the optional organiseMyProjects package so organiseMyVideo can be
+Stub the optional organiseMyProjects package so myVideo can be
 imported in environments where that package is not installed.
 
 The stub mirrors the real _OrganiseLoggerAdapter from organiseMyProjects.logUtils
@@ -125,7 +125,7 @@ _stubOrganiseMyProjects()
 @pytest.fixture(autouse=True)
 def applicationStateIsolate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep application state and live provider credentials out of tests."""
-    from organiseMyVideo import (
+    from myVideo import (
         cameraInventory,
         constants,
         grok,
@@ -135,17 +135,17 @@ def applicationStateIsolate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         video,
         videoRescan,
     )
-    from organiseMyVideo import __main__ as applicationMain
+    from myVideo import __main__ as applicationMain
 
     # Tests that exercise providers inject their own credentials explicitly.
     # Never let a developer shell/account make otherwise deterministic tests
     # perform live TVDB/TMDB/OMDb/xAI calls.
     for variable in (
-        "ORGANISEMYVIDEO_TVDB_TOKEN",
-        "ORGANISEMYVIDEO_TVDB_API_KEY",
-        "ORGANISEMYVIDEO_TVDB_PIN",
-        "ORGANISEMYVIDEO_TMDB_API_KEY",
-        "ORGANISEMYVIDEO_OMDB_API_KEY",
+        "MYVIDEO_TVDB_TOKEN",
+        "MYVIDEO_TVDB_API_KEY",
+        "MYVIDEO_TVDB_PIN",
+        "MYVIDEO_TMDB_API_KEY",
+        "MYVIDEO_OMDB_API_KEY",
         "XAI_API_KEY",
     ):
         monkeypatch.delenv(variable, raising=False)
@@ -186,6 +186,6 @@ def historyProgressStateIsolate(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def stdinTerminalAssume(monkeypatch):
     """Let CLI tests run interactive commands as if typed at a terminal."""
-    from organiseMyVideo import mainLegacy
+    from myVideo import mainLegacy
 
     monkeypatch.setattr(mainLegacy, "_stdinIsTerminal", lambda: True)

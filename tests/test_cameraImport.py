@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import cameraImport as cameraImportModule
-from organiseMyVideo.cameraImport import CameraImporter, cameraImportRun
-from organiseMyVideo.cameraPlan import CameraImportPlanner
+from myVideo import cameraImport as cameraImportModule
+from myVideo.cameraImport import CameraImporter, cameraImportRun
+from myVideo.cameraPlan import CameraImportPlanner
 
 
 def fileMtimeSet(path: Path, value: datetime) -> None:

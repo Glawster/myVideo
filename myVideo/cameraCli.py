@@ -17,7 +17,7 @@ MARKETED_VOLUME_GIGABYTES = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048)
 
 
 def cameraCliRun(arguments: Sequence[str]) -> int:
-    """Run one public ``organiseMyVideo camera`` command."""
+    """Run one public ``myvideo camera`` command."""
 
     parser = _cameraParserBuild()
     args = parser.parse_args(list(arguments))
@@ -56,7 +56,7 @@ def cameraCliExecute(args: argparse.Namespace) -> int:
 
 def _cameraParserBuild(*, inheritedGlobals: bool = False) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="organiseMyVideo camera",
+        prog="myvideo camera",
         description="Manage numbered removable media, archive camera footage, inspect history, and maintain the camera archive.",
     )
     subparsers = parser.add_subparsers(dest="cameraAction", required=True)
@@ -64,7 +64,7 @@ def _cameraParserBuild(*, inheritedGlobals: bool = False) -> argparse.ArgumentPa
     subparsers.add_parser(
         "list",
         help="list registered cards and removable volumes",
-        description="List every registered camera card and removable volume known to organiseMyVideo.",
+        description="List every registered camera card and removable volume known to myVideo.",
     )
 
     showParser = subparsers.add_parser(
@@ -265,7 +265,7 @@ def _cameraHistoryRun(cardId: int | None, *, check: bool = False) -> int:
 
     if cardId is None:
         print(
-            "organiseMyVideo camera history: error: --card is required unless --check is used"
+            "myvideo camera history: error: --card is required unless --check is used"
         )
         return 2
 
@@ -339,7 +339,7 @@ def _cameraMigrateRun(args: argparse.Namespace) -> int:
             progressCallback=_cameraMigrateProgressRenderer(),
         )
     except (FileNotFoundError, OSError, RuntimeError, ValueError) as error:
-        print(f"organiseMyVideo camera migrate: error: {error}")
+        print(f"myvideo camera migrate: error: {error}")
         return 2
     print(cameraMonthDuplicatesSummary(result), end="")
     return 0
@@ -393,7 +393,7 @@ def _cameraScanExecute(args: argparse.Namespace):
 
     from .cameraInventory import CameraInventory, cameraInventorySummary
 
-    parser = argparse.ArgumentParser(prog="organiseMyVideo camera scan")
+    parser = argparse.ArgumentParser(prog="myvideo camera scan")
     sourcePath = _sourceValidate(parser, args.source)
     service = CameraInventory(
         dryRun=not args.confirm,
@@ -436,7 +436,7 @@ def _cameraScanExecute(args: argparse.Namespace):
                     "The inventory snapshot was stored in the database."
                 )
     except (OSError, RuntimeError, ValueError) as error:
-        print(f"organiseMyVideo camera scan: error: {error}")
+        print(f"myvideo camera scan: error: {error}")
         return 1, None
 
     print(
@@ -465,7 +465,7 @@ def _cameraArchiveRun(args: argparse.Namespace) -> int:
         return status
     if not record.cameraKinds:
         print(
-            "organiseMyVideo camera archive: error: "
+            "myvideo camera archive: error: "
             "archive expects camera media, no camera media found"
         )
         return 2
@@ -505,7 +505,7 @@ def _cameraFormatRun(args: argparse.Namespace) -> int:
             databasePath=constants.CAMERA_INVENTORY_DATABASE,
         )
     except (RuntimeError, ValueError) as error:
-        print(f"organiseMyVideo camera format: error: {error}")
+        print(f"myvideo camera format: error: {error}")
         return 2
     print(cameraFormatSummary(plan, dryRun=not args.confirm), end="")
     return 0

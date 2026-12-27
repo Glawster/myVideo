@@ -4,15 +4,15 @@ import json
 import sqlite3
 from pathlib import Path
 
-import organiseMyVideo.__main__ as applicationMain
-from organiseMyVideo import constants
-from organiseMyVideo.cameraInventory import CameraInventory
-from organiseMyVideo.cameraInventoryList import (
+import myVideo.__main__ as applicationMain
+from myVideo import constants
+from myVideo.cameraInventory import CameraInventory
+from myVideo.cameraInventoryList import (
     cameraInventoryFullSummary,
     cameraInventoryList,
     cameraInventoryListSummary,
 )
-from organiseMyVideo.cardLocation import cardLocationSet
+from myVideo.cardLocation import cardLocationSet
 
 
 def _inventoryCreate(

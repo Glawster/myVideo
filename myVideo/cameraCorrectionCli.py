@@ -124,7 +124,7 @@ def cameraCorrectionCliRun(args: argparse.Namespace) -> int:
         return 130
     except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
         progress.finish()
-        print(f"organiseMyVideo camera correct-time: error: {error}", file=sys.stderr)
+        print(f"myvideo camera correct-time: error: {error}", file=sys.stderr)
         return 2
     finally:
         progress.finish()

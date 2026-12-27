@@ -5,8 +5,8 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from organiseMyVideo.cameraImport import cameraImportRun
-from organiseMyVideo.mediaCatalogue import catalogueSchemaApply
+from myVideo.cameraImport import cameraImportRun
+from myVideo.mediaCatalogue import catalogueSchemaApply
 
 
 def fileMtimeSet(path: Path, value: datetime) -> None:
@@ -77,7 +77,7 @@ def testConfirmedImportLinksMatchingInventorySnapshot(tmp_path: Path):
     card = tmp_path / "mounted-card"
     source = card / "DCIM" / "100GOPRO"
     source.mkdir(parents=True)
-    (card / "organiseMyVideo.006").write_text(
+    (card / "myVideo.006").write_text(
         json.dumps({"cardId": 6}), encoding="utf-8"
     )
     media = source / "GH010111.MP4"
@@ -134,7 +134,7 @@ def testDryRunDoesNotAssignSnapshotIdentity(tmp_path: Path):
     card = tmp_path / "mounted-card"
     source = card / "DCIM" / "100GOPRO"
     source.mkdir(parents=True)
-    (card / "organiseMyVideo.006").write_text("6\n", encoding="utf-8")
+    (card / "myVideo.006").write_text("6\n", encoding="utf-8")
     media = source / "GH010111.MP4"
     media.write_bytes(b"camera-original")
     fileMtimeSet(media, datetime(2024, 4, 20, 12, 0, 0))

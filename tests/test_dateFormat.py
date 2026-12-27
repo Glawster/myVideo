@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import mainLegacy
-from organiseMyVideo.adultFiling import adultFilingPlan
-from organiseMyVideo.rugbyFiling import rugbyFilingPlan
-from organiseMyVideo.rugbyFixtures import RugbyFixture, rugbyCompetitionsLoad
+from myVideo import mainLegacy
+from myVideo.adultFiling import adultFilingPlan
+from myVideo.rugbyFiling import rugbyFilingPlan
+from myVideo.rugbyFixtures import RugbyFixture, rugbyCompetitionsLoad
 
 COMPETITIONS = rugbyCompetitionsLoad()
 ENGLAND_NZ = RugbyFixture(

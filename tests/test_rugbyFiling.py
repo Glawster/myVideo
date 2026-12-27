@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import mainLegacy
-from organiseMyVideo.filesystemOperations import FilesystemOperations
-from organiseMyVideo.rugbyFiling import (
+from myVideo import mainLegacy
+from myVideo.filesystemOperations import FilesystemOperations
+from myVideo.rugbyFiling import (
     CONFLICT,
     DAMAGED,
     DUPLICATE,
@@ -19,7 +19,7 @@ from organiseMyVideo.rugbyFiling import (
     rugbyFilingRun,
     rugbySourceValidate,
 )
-from organiseMyVideo.rugbyFixtures import (
+from myVideo.rugbyFixtures import (
     RugbyFixture,
     RugbyResultsReader,
     gloucesterParse,
@@ -34,7 +34,7 @@ from organiseMyVideo.rugbyFixtures import (
     rugbyTeamDisplay,
     rugbyTeamKey,
 )
-from organiseMyVideo.rugbyNames import rugbyNameParse
+from myVideo.rugbyNames import rugbyNameParse
 
 DATA = Path(__file__).parent / "data" / "rugby"
 COMPETITIONS = rugbyCompetitionsLoad()
@@ -590,7 +590,7 @@ def testRugbyWithMergeIsRejected(monkeypatch, tmp_path, capsys):
 
 
 def testCliDryRunThenConfirm(monkeypatch, tmp_path):
-    from organiseMyVideo import rugbyFiling, rugbyFixtures
+    from myVideo import rugbyFiling, rugbyFixtures
 
     downloads = tmp_path / "downloads"
     store = tmp_path / "Rugby"
@@ -632,7 +632,7 @@ def testCliDryRunThenConfirm(monkeypatch, tmp_path):
 
 
 def testInternationalsPageSeparatesNationsChampionshipFromTests():
-    from organiseMyVideo.rugbyFixtures import rugbyPassInternationalsParse
+    from myVideo.rugbyFixtures import rugbyPassInternationalsParse
 
     fixtures = rugbyPassInternationalsParse(
         (DATA / "rugbypassInternationals.html").read_text()
@@ -647,7 +647,7 @@ def testInternationalsPageSeparatesNationsChampionshipFromTests():
 
 
 def testNationsChampionshipReleaseFilesInItsOwnFolder(tree):
-    from organiseMyVideo.rugbyFixtures import rugbyPassInternationalsParse
+    from myVideo.rugbyFixtures import rugbyPassInternationalsParse
 
     downloads, store = tree
     _video(

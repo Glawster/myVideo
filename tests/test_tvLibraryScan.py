@@ -3,12 +3,12 @@
 from pathlib import Path
 from unittest.mock import patch
 
-from organiseMyVideo.mediaCatalogue import (
+from myVideo.mediaCatalogue import (
     MediaCatalogue,
     TvSeriesCatalogueRecord,
 )
-from organiseMyVideo.mediaMerge import mergeDuplicateTvShows
-from organiseMyVideo.tvLibraryScan import (
+from myVideo.mediaMerge import mergeDuplicateTvShows
+from myVideo.tvLibraryScan import (
     _resolveMissingSeriesIdentities,
     _seriesLookupName,
     _tvdbExactSeriesId,
@@ -69,7 +69,7 @@ def testMergeUsesLiveStorageWhenPersistedCatalogueIsEmpty(tmp_path: Path):
 
     persisted = MediaCatalogue(tmp_path / "empty-catalogue.sqlite")
     with patch(
-        "organiseMyVideo.tvLibraryScan.discoverTvStorageLocations",
+        "myVideo.tvLibraryScan.discoverTvStorageLocations",
         return_value=[firstRoot, secondRoot],
     ):
         stats = mergeDuplicateTvShows(catalogue=persisted, dryRun=True)

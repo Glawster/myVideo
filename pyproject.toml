@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "organiseMyVideo"
+name = "myVideo"
 version = "0.7.0"
 description = "Safely organise video, audio, torrent, and generated media libraries."
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-organiseMyVideo = "organiseMyVideo.cli:main"
+myvideo = "myVideo.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["organiseMyVideo*"]
+include = ["myVideo*"]
 
 [tool.black]
 target-version = ["py310"]

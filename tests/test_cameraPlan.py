@@ -2,8 +2,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from organiseMyVideo.cameraDetect import cameraDetect
-from organiseMyVideo.cameraPlan import CameraImportPlanner
+from myVideo.cameraDetect import cameraDetect
+from myVideo.cameraPlan import CameraImportPlanner
 
 
 def fileMtimeSet(path: Path, value: datetime) -> None:

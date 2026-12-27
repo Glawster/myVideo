@@ -1,9 +1,10 @@
 # Requirements
 
-Next available number: 058
+Next available number: 059
 
 Requirements created after adoption of the managed process are recorded here.
 Historical behaviour is not assigned invented retrospective requirements.
+Records before REQ-058 use the application's earlier name, `organiseMyVideo`.
 
 | Req ID | Requirement | Description | Status | Agent Prompt | Architecture Decisions |
 | --- | --- | --- | --- | --- | --- |
@@ -64,6 +65,7 @@ Historical behaviour is not assigned invented retrospective requirements.
 | 055 | [Year in folder names only](features/055-yearInFoldersOnly.md) | Remove the release year from movie and episode file names. Withdrawn before merging, because Plex does not display file names. | Withdrawn | Not required | Not required |
 | 056 | [Match show years however they are written](features/056-showYearMatching.md) | `Frasier.2023` is filed into `Frasier (2023)`, apart from `Frasier`, and new show folders bracket the year. | Completed | Not required | Not required |
 | 057 | [Unset a card location](features/057-cardLocationUnset.md) | `camera location --card N --unset` removes a card's recorded location. | Completed | Not required | Not required |
+| 058 | [Rename the application to myVideo](features/058-renameMyVideo.md) | The application is `myVideo` and its command is `myvideo`; old card labels and quarantine folders are still recognised. | Completed | Not required | [ADR-013](../adr/013-applicationNameMyVideo.md) |
 
 ## Prompt index
 

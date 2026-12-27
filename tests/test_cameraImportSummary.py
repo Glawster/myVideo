@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import cameraImport as cameraImportModule
-from organiseMyVideo.cameraImport import CameraImporter, cameraImportSummary
-from organiseMyVideo.cameraPlan import CameraImportPlanner
+from myVideo import cameraImport as cameraImportModule
+from myVideo.cameraImport import CameraImporter, cameraImportSummary
+from myVideo.cameraPlan import CameraImportPlanner
 
 
 def _sourceCreate(tmp_path: Path) -> Path:

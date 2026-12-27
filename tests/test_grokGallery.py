@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from organiseMyVideo.grokGallery import GrokGallery, _PLAYWRIGHT_MAX_COOKIE_EXPIRES
+from myVideo.grokGallery import GrokGallery, _PLAYWRIGHT_MAX_COOKIE_EXPIRES
 
 
 @pytest.fixture()
@@ -516,7 +516,7 @@ def testFindFirefoxProfilePrefersProfileWithCookies(
     with open(snapBase / "profiles.ini", "w") as f:
         ini2.write(f)
 
-    with patch("organiseMyVideo.grokGallery.Path.home", return_value=home):
+    with patch("myVideo.grokGallery.Path.home", return_value=home):
         result = gallery._findFirefoxProfile()
 
     assert result == snapProfileDir, (
@@ -545,7 +545,7 @@ def testFindFirefoxProfileFallsBackToFirstCandidateWhenNoCookies(
         ini.write(f)
     # No cookies.sqlite — should still return the profile.
 
-    with patch("organiseMyVideo.grokGallery.Path.home", return_value=home):
+    with patch("myVideo.grokGallery.Path.home", return_value=home):
         result = gallery._findFirefoxProfile()
 
     assert result == profileDir
@@ -556,7 +556,7 @@ def testFindFirefoxProfileReturnsNoneWhenNoInstallFound(
 ):
     """None is returned when none of the candidate bases contain profiles.ini."""
     home = tmp_path  # empty — no Firefox directories exist
-    with patch("organiseMyVideo.grokGallery.Path.home", return_value=home):
+    with patch("myVideo.grokGallery.Path.home", return_value=home):
         result = gallery._findFirefoxProfile()
     assert result is None
 
@@ -592,7 +592,7 @@ def testFindFirefoxProfilePicksMostRecentCookies(gallery: GrokGallery, tmp_path:
     _makeInstall(tradBase, "old-profile", old_time)
     snapProfile = _makeInstall(snapBase, "new-profile", new_time)
 
-    with patch("organiseMyVideo.grokGallery.Path.home", return_value=home):
+    with patch("myVideo.grokGallery.Path.home", return_value=home):
         result = gallery._findFirefoxProfile()
 
     assert (

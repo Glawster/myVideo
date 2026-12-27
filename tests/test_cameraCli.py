@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
-from organiseMyVideo import constants
-from organiseMyVideo.cameraCli import _cameraParserBuild, _volumeKindResolve
-from organiseMyVideo.cardLocation import cardLocationGet
+import myVideo.__main__ as applicationMain
+from myVideo import constants
+from myVideo.cameraCli import _cameraParserBuild, _volumeKindResolve
+from myVideo.cardLocation import cardLocationGet
 
 
 def testCameraHelpExposesSettledActions():

@@ -1,4 +1,4 @@
-"""REQ-053: a bare ``organiseMyVideo`` runs the complete daily workflow."""
+"""REQ-053: a bare ``myvideo`` runs the complete daily workflow."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import mainLegacy
+from myVideo import mainLegacy
 
 
 @pytest.fixture
@@ -110,7 +110,7 @@ def testAutoIsAcceptedByEveryStep(folders, stepCalls):
 
 
 def testQuittingAtAQuestionStopsTheRun(folders, monkeypatch):
-    from organiseMyVideo.userQuit import UserQuit
+    from myVideo.userQuit import UserQuit
 
     calls: list[list[str]] = []
     realMain = mainLegacy.main
@@ -228,7 +228,7 @@ def testSummaryIsOneShortLineForEachStep():
 
 
 def testStoreProblemSpotsMissingAndEmptyFolders(tmp_path: Path):
-    from organiseMyVideo.libraryStores import storeProblem
+    from myVideo.libraryStores import storeProblem
 
     full = tmp_path / "full"
     full.mkdir()
@@ -273,8 +273,8 @@ def testUnmountedStoresAreWarnedAndSummarised(
 
 
 def testOrganiserWarnsAboutUnmountedConfiguredStores(tmp_path, monkeypatch, caplog):
-    from organiseMyVideo import VideoOrganizer
-    from organiseMyVideo import video as videoModule
+    from myVideo import VideoOrganizer
+    from myVideo import video as videoModule
 
     movies = tmp_path / "Movies"
     movies.mkdir()

@@ -9,23 +9,23 @@ from pathlib import Path
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
+import myVideo.__main__ as applicationMain
 from cameraFixtures import (
     cr3WithExif,
     jpegWithExif,
     jpegWithoutExif,
     slrTreeBuild,
 )
-from organiseMyVideo import constants
-from organiseMyVideo.cameraDetect import cameraDetect
-from organiseMyVideo.cameraImport import (
+from myVideo import constants
+from myVideo.cameraDetect import cameraDetect
+from myVideo.cameraImport import (
     CameraImporter,
     cameraImportRun,
     cameraImportSummary,
 )
-from organiseMyVideo.cameraInventory import CameraInventory, cameraInventorySummary
-from organiseMyVideo.cameraPlan import CameraImportPlanner
-from organiseMyVideo.constants import cameraCardLabelFilename
+from myVideo.cameraInventory import CameraInventory, cameraInventorySummary
+from myVideo.cameraPlan import CameraImportPlanner
+from myVideo.constants import cameraCardLabelFilename
 
 
 def fileMtimeSet(path: Path, value: datetime) -> None:
@@ -439,7 +439,7 @@ def testCameraScanAndArchiveCliForSlrCard(
         constants, "applicationStateDirectory", lambda: tmp_path / "state"
     )
     monkeypatch.setattr(applicationMain, "APP_CONFIG_FILE", configPath)
-    monkeypatch.setattr("organiseMyVideo.mainLegacy.APP_CONFIG_FILE", configPath)
+    monkeypatch.setattr("myVideo.mainLegacy.APP_CONFIG_FILE", configPath)
 
     scanStatus = applicationMain.main(
         ["camera", "scan", "-s", str(card), "--card", "26"]

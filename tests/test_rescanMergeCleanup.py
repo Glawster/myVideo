@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from organiseMyVideo import VideoOrganizer
+from myVideo import VideoOrganizer
 
 
 def testRescanMergeRemovesIdenticalCollisionAndEmptySource(tmp_path: Path):

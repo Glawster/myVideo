@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Callable, List, Optional
 
 # Playwright is an optional dependency used only by the Grok CLI. We import it at
-# module level so tests can patch ``organiseMyVideo.grokGallery.sync_playwright``.
+# module level so tests can patch ``myVideo.grokGallery.sync_playwright``.
 try:
     from playwright.sync_api import sync_playwright  # type: ignore
 except ImportError:
@@ -99,7 +99,7 @@ class GrokGallery:
                 "this grok.com login has no stored Imagine generations "
                 "(public explore images are not downloaded). "
                 "log into the same Firefox profile you used to create them, "
-                "then run 'organiseMyVideo grok --import-firefox --confirm'"
+                "then run 'myvideo grok --import-firefox --confirm'"
             )
         logger.doing("downloading generated grok.com imagine media")
         logger.value("generated assets", len(assets))
@@ -218,7 +218,7 @@ class GrokGallery:
                 raise RuntimeError(
                     "grok.com session expired or Cloudflare blocked the request; "
                     "log in with Firefox and run "
-                    "'organiseMyVideo grok --import-firefox --confirm'"
+                    "'myvideo grok --import-firefox --confirm'"
                 ) from error
             raise RuntimeError(f"grok.com request failed: HTTP {error.code}") from error
 
@@ -441,7 +441,7 @@ class GrokGallery:
         if not grokCookies:
             raise RuntimeError(
                 "session has no grok.com cookies; log in with Firefox and run "
-                "organiseMyVideo grok --import-firefox --confirm"
+                "myvideo grok --import-firefox --confirm"
             )
         return grokCookies
 
@@ -462,7 +462,7 @@ class GrokGallery:
             raise RuntimeError(
                 "could not import grok.com cookies from Firefox; "
                 "log in at grok.com then run "
-                "'organiseMyVideo grok --import-firefox --confirm'"
+                "'myvideo grok --import-firefox --confirm'"
             )
 
     def _extractMediaUrlsFromHtml(self, html: str) -> List[str]:

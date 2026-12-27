@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
-from organiseMyVideo import cardLocation as cardLocationModule
-from organiseMyVideo import constants
-from organiseMyVideo.__main__ import _cameraInventoryLocationRun
-from organiseMyVideo.cameraInventory import CameraInventory
-from organiseMyVideo.cardLocation import (
+import myVideo.__main__ as applicationMain
+from myVideo import cardLocation as cardLocationModule
+from myVideo import constants
+from myVideo.__main__ import _cameraInventoryLocationRun
+from myVideo.cameraInventory import CameraInventory
+from myVideo.cardLocation import (
     cardLocationGet,
     cardLocationSet,
     cardLocationUnset,

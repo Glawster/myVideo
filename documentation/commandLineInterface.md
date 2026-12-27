@@ -5,23 +5,23 @@
 The module and installed console script are equivalent:
 
 ```bash
-python -m organiseMyVideo --help
-organiseMyVideo --help
+python -m myVideo --help
+myvideo --help
 ```
 
-Both call `organiseMyVideo.__main__:main`. The application uses
+Both call `myVideo.__main__:main`. The application uses
 `organiseMyProjects.logUtils` directly and intentionally maintains log and
 configuration files in its documented user-state locations. Importing the
 package must not copy, move, rename, or delete media.
 
 ## Complete daily run
 
-With no command, `organiseMyVideo` runs the whole daily workflow
+With no command, `myvideo` runs the whole daily workflow
 ([REQ-053](../project/requirements/features/053-completeDailyRun.md)):
 
 ```bash
-organiseMyVideo            # dry run of every step
-organiseMyVideo --confirm  # every step for real
+myvideo            # dry run of every step
+myvideo --confirm  # every step for real
 ```
 
 The steps run in this order, each exactly as its own command would:
@@ -67,23 +67,23 @@ with `--fixture` or to replace files with `media organise --auto --replace`.
 New scripts and documentation should use the object/action hierarchy:
 
 ```bash
-organiseMyVideo media organise [SOURCE]
-organiseMyVideo media organise [-s SOURCE]
-organiseMyVideo media organise --merge
-organiseMyVideo media organise --auto --replace
-organiseMyVideo media organise --adult [SOURCE] [--destination PATH]
-organiseMyVideo media clean [SOURCE]
-organiseMyVideo media clean [-s SOURCE]
-organiseMyVideo library rescan [SOURCE] [--target both|movies|tv]
-organiseMyVideo library rescan [-s SOURCE] [--target both|movies|tv]
-organiseMyVideo torrent maintain [SOURCE] [--clean-names]
-organiseMyVideo torrent maintain [-s SOURCE] [--clean-names]
-organiseMyVideo grok --import-firefox
-organiseMyVideo grok --reset
-organiseMyVideo grok --scan
-organiseMyVideo camera inventory [SOURCE] --card ID
-organiseMyVideo camera inventory [-s SOURCE] --card ID
-organiseMyVideo camera inventory --card ID
+myvideo media organise [SOURCE]
+myvideo media organise [-s SOURCE]
+myvideo media organise --merge
+myvideo media organise --auto --replace
+myvideo media organise --adult [SOURCE] [--destination PATH]
+myvideo media clean [SOURCE]
+myvideo media clean [-s SOURCE]
+myvideo library rescan [SOURCE] [--target both|movies|tv]
+myvideo library rescan [-s SOURCE] [--target both|movies|tv]
+myvideo torrent maintain [SOURCE] [--clean-names]
+myvideo torrent maintain [-s SOURCE] [--clean-names]
+myvideo grok --import-firefox
+myvideo grok --reset
+myvideo grok --scan
+myvideo camera inventory [SOURCE] --card ID
+myvideo camera inventory [-s SOURCE] --card ID
+myvideo camera inventory --card ID
 ```
 
 Every canonical action that accepts one filesystem source accepts either the
@@ -108,7 +108,7 @@ the final action. `--debug` enables the DEBUG logging level.
 
 The top-level `-s/--source` remains part of the legacy compatibility interface.
 Canonical commands own their own `-s/--source` alias so a command such as
-`organiseMyVideo camera inventory -s /media/card` is valid and does not depend
+`myvideo camera inventory -s /media/card` is valid and does not depend
 on where the option appears relative to the command hierarchy.
 
 ## Grok actions
@@ -130,7 +130,7 @@ be supplied positionally or with `-s/--source`. GoPro, DJI, and dash-cam layouts
 are recognised, as are Canon-style SLR `DCIM/100CANON` trees. Dry-run prints
 date range, sold card size (32, 64, 128, or 256 GB), free space, and file
 counts. `--confirm` writes a SQLite snapshot in the
-shared media catalogue, writes `organiseMyVideo.NNN` onto the card, and
+shared media catalogue, writes `myVideo.NNN` onto the card, and
 describes sampled `.THM` thumbnails (or JPEGs) through xAI. After that file
 exists, `--card` may be omitted. To change the ID, pass
 `--card NEW --reassign --confirm`. The UI should show card size and remaining
@@ -180,11 +180,11 @@ including one with a different extension such as an `.mp4` for a new `.mkv`,
   a folder in the way of the file name are never replaced.
 
 The new file is moved into the movie folder under a hidden name, the old file
-is moved into `.organiseMyVideo-quarantine` at the root of its movie store, and
+is moved into `.myVideo-quarantine` at the root of its movie store, and
 the new file is then renamed to the canonical name. `movie.xml`, artwork and
 subtitles stay; subtitles named after the old file are reported as possibly
 out of sync. Each step is recorded in
-`~/.local/state/organiseMyVideo/movieReplacements.jsonl` with the staged,
+`~/.local/state/myVideo/movieReplacements.jsonl` with the staged,
 canonical and quarantined paths and both SHA-256 checksums, so the old file can
 be moved back. If a step fails, the completed steps are undone, the failure is
 reported, and the command exits non-zero. TV episodes are not replaced.
@@ -279,10 +279,10 @@ matches with `media organise --rugby`, described under
 The normal workflow is:
 
 ```bash
-organiseMyVideo media clean
-organiseMyVideo media clean --confirm
-organiseMyVideo media scan
-organiseMyVideo media organise
+myvideo media clean
+myvideo media clean --confirm
+myvideo media scan
+myvideo media organise
 ```
 
 After filing, `media organise` runs the library repair scan, which reconciles
@@ -299,7 +299,7 @@ records each one as it happens.
 `media scan` may reuse the same name-normalisation rules in memory for
 classification without filesystem writes. Trusted metadata takes precedence,
 then the feature filename, then the cleaned enclosing folder. Cleanup quarantine
-is retained under `.organiseMyVideo-quarantine` inside the selected source;
+is retained under `.myVideo-quarantine` inside the selected source;
 symlinks and retained quarantine are excluded from subsequent cleanup.
 
 Multipart features retain their `-partN` suffix. Bounded sample tokens and
@@ -309,7 +309,7 @@ features. All-uppercase movie titles receive readable casing; for example,
 Already capitalised titles such as `Anyone But You` are preserved.
 
 Run summaries are application state and are written under
-`~/.local/state/organiseMyVideo/` (or `XDG_STATE_HOME`). They group related
+`~/.local/state/myVideo/` (or `XDG_STATE_HOME`). They group related
 movie folder/file renames and finish with a `Needs further investigation`
 section for unresolved identity conflicts, merge candidates and possible
 duplicates.
@@ -320,10 +320,10 @@ duplicates.
 store ([REQ-041](../project/requirements/features/041-rugbyVideoFiling.md)):
 
 ```bash
-organiseMyVideo media organise --rugby                    # plan from "source"
-organiseMyVideo media organise --rugby ~/Downloads        # saved web videos
-organiseMyVideo media organise --rugby /mnt/raid/Rugby    # loose files in the store
-organiseMyVideo media organise --rugby --confirm
+myvideo media organise --rugby                    # plan from "source"
+myvideo media organise --rugby ~/Downloads        # saved web videos
+myvideo media organise --rugby /mnt/raid/Rugby    # loose files in the store
+myvideo media organise --rugby --confirm
 ```
 
 Each match is filed as
@@ -338,14 +338,14 @@ A match is filed only when exactly one fixture fits its name, and the plan shows
 that fixture as evidence. Fixtures come from
 [ADR-012](../project/adr/012-rugbyResultsSources.md):
 
-- `~/.config/organiseMyVideo/rugbyFixtures.json`, which you edit, for earlier
+- `~/.config/myVideo/rugbyFixtures.json`, which you edit, for earlier
   seasons and corrections. It is a list of
   `{"date": "2025-03-02", "home": "Gloucester-Hartpury", "away": "Bristol Bears", "competition": "PWR", "round": "SF"}`.
   It wins over a fetched fixture for the same match.
 - Results fetched from RugbyPass (PWR, Premiership, Champions Cup, Six Nations,
   internationals including the Nations Championship, Rugby Championship and
   World Cup) and gloucesterrugby.co.uk. They are cached in
-  `~/.local/state/organiseMyVideo/rugbyResultsCache.json` for a day;
+  `~/.local/state/myVideo/rugbyResultsCache.json` for a day;
   `--refresh-results` fetches them now. A site that cannot be read is reported
   and the run carries on with what it has.
 
@@ -361,7 +361,7 @@ not rugby matches are reported and left alone. An identical copy already in the
 store is a duplicate; a different file for the same match is a conflict; neither
 is overwritten. Moves between drives are copied and verified before the source
 is removed, and each move is recorded with its checksum in
-`~/.local/state/organiseMyVideo/rugbyFiling.jsonl`. The command exits non-zero
+`~/.local/state/myVideo/rugbyFiling.jsonl`. The command exits non-zero
 if a move fails.
 
 When SOURCE is the store itself, only loose files at its top level are read. A
@@ -412,7 +412,7 @@ reported as a conflict and neither file changes. Moves go through the
 filesystem safety boundary, so a move between drives is copied, verified and
 only then removed from the source. Once a release folder's video has moved, its
 tracker files (`.nfo`, `.txt`, `.url`, `.sfv`) are quarantined under
-`SOURCE/.organiseMyVideo-quarantine` and the empty folder is removed. A folder
+`SOURCE/.myVideo-quarantine` and the empty folder is removed. A folder
 holding anything else is kept and reported. `--adult` cannot be combined with
 `--merge`. The command exits non-zero if any move fails.
 
@@ -454,9 +454,9 @@ and `torrent maintain` replace them. Given after a command, such as
 `media organise --clean`, they stop with the command to use. Examples include:
 
 ```bash
-organiseMyVideo --source SOURCE --clean
-organiseMyVideo --source SOURCE --rescan --movie
-organiseMyVideo --source SOURCE --torrent --clean
+myvideo --source SOURCE --clean
+myvideo --source SOURCE --rescan --movie
+myvideo --source SOURCE --torrent --clean
 ```
 
 The former `--non-interactive` and `--no-curses` options have been removed.

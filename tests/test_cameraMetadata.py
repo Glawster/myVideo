@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from cameraFixtures import cr3WithExif, cr3WithoutExif, jpegWithExif, jpegWithoutExif
 from organiseMediaStudio.video.errors import VideoProcessingError
-from organiseMyVideo.cameraMetadata import (
+from myVideo.cameraMetadata import (
     metadataCaptureRead,
     metadataCr3CaptureRead,
     metadataFilenameCaptureRead,
@@ -41,7 +41,7 @@ def testMp4CreationTimeUsesSharedVideoProbe(tmp_path: Path, monkeypatch):
         calls.append(candidate)
         return SimpleNamespace(creationAt=capture)
 
-    monkeypatch.setattr("organiseMyVideo.cameraMetadata.videoProbe", probe)
+    monkeypatch.setattr("myVideo.cameraMetadata.videoProbe", probe)
 
     captured = metadataMp4CaptureRead(path)
 
@@ -56,7 +56,7 @@ def testMp4ProbeFailureReturnsNone(tmp_path: Path, monkeypatch):
     def fail(candidate):
         raise VideoProcessingError(f"cannot probe {candidate}")
 
-    monkeypatch.setattr("organiseMyVideo.cameraMetadata.videoProbe", fail)
+    monkeypatch.setattr("myVideo.cameraMetadata.videoProbe", fail)
 
     assert metadataMp4CaptureRead(path) is None
 
@@ -88,7 +88,7 @@ def testCaptureReadDispatchesBySuffix(tmp_path: Path, monkeypatch):
     cr3Path.write_bytes(cr3WithExif(datetime(2026, 9, 17, 10, 15, 0)))
     otherPath.write_text("nope", encoding="utf-8")
     monkeypatch.setattr(
-        "organiseMyVideo.cameraMetadata.videoProbe",
+        "myVideo.cameraMetadata.videoProbe",
         lambda path: SimpleNamespace(creationAt=capture),
     )
 
@@ -127,6 +127,6 @@ def testCaptureReadFallsBackToDashcamFilename(tmp_path: Path, monkeypatch):
     def fail(candidate):
         raise VideoProcessingError(f"cannot probe {candidate}")
 
-    monkeypatch.setattr("organiseMyVideo.cameraMetadata.videoProbe", fail)
+    monkeypatch.setattr("myVideo.cameraMetadata.videoProbe", fail)
 
     assert metadataCaptureRead(path) == datetime(2025, 7, 22, 11, 2, 21)

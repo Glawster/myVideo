@@ -1,16 +1,16 @@
-"""Integration checks for organiseMediaStudio REQ-002 adoption in organiseMyVideo."""
+"""Integration checks for organiseMediaStudio REQ-002 adoption in myVideo."""
 
 import hashlib
 from datetime import datetime
 from pathlib import Path
 
-from organiseMyVideo.cameraMetadata import metadataFilenameCaptureRead
-from organiseMyVideo.cameraPlan import _sha256
+from myVideo.cameraMetadata import metadataFilenameCaptureRead
+from myVideo.cameraPlan import _sha256
 
 
 def testCameraPlanPreservesSha256Identity(tmp_path: Path):
     path = tmp_path / "clip.mp4"
-    content = b"organiseMyVideo shared media identity"
+    content = b"myVideo shared media identity"
     path.write_bytes(content)
 
     assert _sha256(path) == hashlib.sha256(content).hexdigest()

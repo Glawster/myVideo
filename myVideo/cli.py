@@ -14,7 +14,7 @@ def _locateParser() -> argparse.ArgumentParser:
     """Return the parser for ``media locate``."""
 
     parser = argparse.ArgumentParser(
-        prog="organiseMyVideo media locate",
+        prog="myvideo media locate",
         description="Locate movie or TV show folders recorded in the media catalogue",
     )
     parser.add_argument(

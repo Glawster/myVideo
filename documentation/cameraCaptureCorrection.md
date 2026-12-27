@@ -2,7 +2,7 @@
 
 ## Review the evidence
 
-Use `organiseMyVideo camera history --card 2` to find the relevant confirmed
+Use `myvideo camera history --card 2` to find the relevant confirmed
 import manifest and inspect its asset `relativePath`, `captureAt`, `dateSource`
 and destination paths. `camera show --card 2` and `camera history --check` help
 identify suspicious dates and missing or moved archive files. OMV does not guess
@@ -27,7 +27,7 @@ For a reference JPEG with a naive recorded timestamp of
 `2018-08-25T19:00:00`:
 
 ```bash
-organiseMyVideo camera correct-time \
+myvideo camera correct-time \
   --import-manifest /path/to/camera-import-session.json \
   -r /mnt/media/homeVideo/GoPro \
   -R DCIM/100GOPRO/G0010001.JPG \
@@ -68,7 +68,7 @@ import, select the files belonging to one archive root explicitly.
 Use `--source` instead of `--import-manifest` for an existing media folder:
 
 ```bash
-organiseMyVideo camera correct-time \
+myvideo camera correct-time \
   -s /tmp/omv-024-test2/04 \
   -r /tmp/omv-024-archive2 \
   -R GOPR4150.MP4 \
@@ -117,7 +117,7 @@ its current relative reference filename with `-R`, the revised actual time with
 `-a`, and a new `--reason`. Review the new preview before adding `-y`. For example:
 
 ```bash
-organiseMyVideo camera correct-time \
+myvideo camera correct-time \
   -s /tmp/omv-024-archive2/2018/08/22 \
   -r /tmp/omv-024-archive2 \
   -R GOPR4150.MP4 \
@@ -238,8 +238,8 @@ The persistence/recovery decision is [ADR-011](../project/adr/011-cameraCaptureC
 
 ## Diagnostic logging
 
-`organiseMyVideo --debug camera ...` uses the same public camera parser and
-commands as `organiseMyVideo camera ...`. Debug enables diagnostic logging only.
+`myvideo --debug camera ...` uses the same public camera parser and
+commands as `myvideo camera ...`. Debug enables diagnostic logging only.
 Folder correction manifests retain the stored timestamp source and the backend
 representation separately in `timestampEvidence`; filesystem mtime is not
 capture-time evidence.

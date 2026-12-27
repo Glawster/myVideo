@@ -14,14 +14,14 @@ from cameraFixtures import (
     dashcamTreeBuild,
     jpegWithoutExif,
 )
-from organiseMyVideo.cameraInventory import (
+from myVideo.cameraInventory import (
     CameraInventory,
     _cidDecode,
     _marketedGigabytes,
     cameraInventoryRun,
     cameraInventorySummary,
 )
-from organiseMyVideo.constants import cameraCardLabelFilename
+from myVideo.constants import cameraCardLabelFilename
 
 
 @pytest.fixture
@@ -284,7 +284,7 @@ def testConfirmWritesCardLabelFile(
     assert label.is_file()
     payload = json.loads(label.read_text(encoding="utf-8"))
     assert payload["cardId"] == 1
-    assert payload["application"] == "organiseMyVideo"
+    assert payload["application"] == "myVideo"
     assert payload["cardRatedGigabytes"] == 32
     assert payload["freeBytes"] == 4_000_000_000
     assert "Card size:" in payload["summary"]

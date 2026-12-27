@@ -1,4 +1,4 @@
-"""Tests for organiseMyVideo.py"""
+"""Tests for myVideo.py"""
 
 import io
 import json
@@ -12,13 +12,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 # conftest.py stubs organiseMyProjects before this import
-import organiseMyVideo.__main__ as omv_main
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo import video as video_module
-from organiseMyVideo.video import VideoMixin
-from organiseMyVideo.videoMove import VideoMoveMixin
-from organiseMyVideo.videoRescan import VideoRescanMixin
-from organiseMyVideo.video import (
+import myVideo.__main__ as omv_main
+from myVideo import VideoOrganizer
+from myVideo import video as video_module
+from myVideo.video import VideoMixin
+from myVideo.videoMove import VideoMoveMixin
+from myVideo.videoRescan import VideoRescanMixin
+from myVideo.video import (
     _FILE_PROCESS_SEPARATOR,
     _XML_BINARY_CHECK_WINDOW,
 )
@@ -53,8 +53,8 @@ def isolateDuplicateTvShowConfig(tmp_path: Path):
     """Keep duplicate-folder persistence isolated from the real home directory."""
     configFile = tmp_path / "config" / "config.json"
     with (
-        patch("organiseMyVideo.videoRescan.APP_CONFIG_FILE", configFile),
-        patch("organiseMyVideo.video.APP_CONFIG_FILE", configFile),
+        patch("myVideo.videoRescan.APP_CONFIG_FILE", configFile),
+        patch("myVideo.video.APP_CONFIG_FILE", configFile),
     ):
         yield configFile
 
@@ -528,7 +528,7 @@ def testScanStorageLocationsFindsMovieDirs(tmp_path: Path, organizer: VideoOrgan
     mnt = tmp_path / "mnt"
     (mnt / "movie1").mkdir(parents=True)
     (mnt / "movie2").mkdir(parents=True)
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         movieDirs, videoDirs = organizer.scanStorageLocations()
     assert len(movieDirs) == 2
@@ -541,7 +541,7 @@ def testScanStorageLocationsFindsMyPicturesAsMovieStorage(
     """/mnt/myPictures root is used as movie storage when no Movies subdir exists."""
     mnt = tmp_path / "mnt"
     (mnt / "myPictures").mkdir(parents=True)
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         movieDirs, videoDirs = organizer.scanStorageLocations()
     assert any(d.name == "myPictures" for d in movieDirs)
@@ -554,7 +554,7 @@ def testScanStorageLocationsUsesMyPicturesMoviesSubdir(
     """/mnt/myPictures/Movies is used as movie storage when the Movies subdir exists."""
     mnt = tmp_path / "mnt"
     (mnt / "myPictures" / "Movies").mkdir(parents=True)
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         movieDirs, videoDirs = organizer.scanStorageLocations()
     assert any(d.name == "Movies" for d in movieDirs)
@@ -568,7 +568,7 @@ def testScanStorageLocationsFindsMyVideoAsTvStorage(
     mnt = tmp_path / "mnt"
     tvDir = mnt / "myVideo" / "TV"
     tvDir.mkdir(parents=True)
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         movieDirs, videoDirs = organizer.scanStorageLocations()
     assert len(movieDirs) == 0
@@ -584,7 +584,7 @@ def testScanStorageLocationsFindsAllLocationTypes(
     (mnt / "myPictures").mkdir(parents=True)
     (mnt / "video1" / "TV").mkdir(parents=True)
     (mnt / "myVideo" / "TV").mkdir(parents=True)
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         with caplog.at_level("INFO"):
             movieDirs, videoDirs = organizer.scanStorageLocations()
@@ -604,7 +604,7 @@ def testScanStorageLocationsPrefersMoviesSubfolderForMovieMount(
     moviesDir.mkdir(parents=True)
     (movieRoot / "System Volume Information").mkdir()
 
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         movieDirs, videoDirs = organizer.scanStorageLocations()
 
@@ -636,7 +636,7 @@ def testScanStorageLocationsUsesConfiguredStorageLocations(
     (mnt / "movie1").mkdir(parents=True)
     (mnt / "video1" / "TV").mkdir(parents=True)
 
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         movieDirs, videoDirs = organizer.scanStorageLocations()
 
@@ -659,7 +659,7 @@ def testScanStorageLocationsFallsBackForUnconfiguredStorageType(
     tvDir = mnt / "video1" / "TV"
     tvDir.mkdir(parents=True)
 
-    with patch("organiseMyVideo.video.Path") as mockPath:
+    with patch("myVideo.video.Path") as mockPath:
         mockPath.return_value = mnt
         movieDirs, videoDirs = organizer.scanStorageLocations()
 
@@ -2575,7 +2575,7 @@ def testFetchTvdbMetadataLogsTvdbTitlePayloads(
 
     with patch.object(organizer, "_getTvdbToken", return_value="token-123"):
         with patch.object(organizer, "_requestJson", side_effect=requestJson):
-            with patch("organiseMyVideo.metadata.logger.debug") as mockDebug:
+            with patch("myVideo.metadata.logger.debug") as mockDebug:
                 result = organizer._fetchTvdbMetadata(tvInfo)
 
     assert result is None
@@ -2619,7 +2619,7 @@ def testPromptForTvdbApiKeyIfNeededUsesEnvValueSavedByPrompt(
     organizer: VideoOrganizer,
 ):
     def persistKey():
-        os.environ["ORGANISEMYVIDEO_TVDB_API_KEY"] = "saved-by-prompt"
+        os.environ["MYVIDEO_TVDB_API_KEY"] = "saved-by-prompt"
         return None
 
     organizer.tvdbApiKeyPrompt = MagicMock(side_effect=persistKey)
@@ -3214,7 +3214,7 @@ def testFetchTmdbMovieMetadataSearchesByTitle(organizer: VideoOrganizer):
             }
         ]
     }
-    with patch.dict("os.environ", {"ORGANISEMYVIDEO_TMDB_API_KEY": "testkey"}):
+    with patch.dict("os.environ", {"MYVIDEO_TMDB_API_KEY": "testkey"}):
         with patch.object(organizer, "_requestJson", return_value=tmdbResponse):
             result = organizer._fetchTmdbMovieMetadata(
                 {"title": "Inception", "year": "2010"}
@@ -3238,7 +3238,7 @@ def testFetchTmdbMovieMetadataFetchesById(organizer: VideoOrganizer):
         "poster_path": "/poster.jpg",
         "backdrop_path": None,
     }
-    with patch.dict("os.environ", {"ORGANISEMYVIDEO_TMDB_API_KEY": "testkey"}):
+    with patch.dict("os.environ", {"MYVIDEO_TMDB_API_KEY": "testkey"}):
         with patch.object(organizer, "_requestJson", return_value=tmdbDetail):
             result = organizer._fetchTmdbMovieMetadata(
                 {"title": "Inception", "tmdbId": "27205"}
@@ -3289,7 +3289,7 @@ def testFetchOmdbMovieMetadataSearchesByTitle(organizer: VideoOrganizer):
         "imdbID": "tt1375666",
         "Poster": "https://example.com/poster.jpg",
     }
-    with patch.dict("os.environ", {"ORGANISEMYVIDEO_OMDB_API_KEY": "testkey"}):
+    with patch.dict("os.environ", {"MYVIDEO_OMDB_API_KEY": "testkey"}):
         with patch.object(organizer, "_requestJson", return_value=omdbResponse):
             result = organizer._fetchOmdbMovieMetadata(
                 {"title": "Inception", "year": "2010"}
@@ -3304,7 +3304,7 @@ def testFetchOmdbMovieMetadataSearchesByTitle(organizer: VideoOrganizer):
 
 
 def testFetchOmdbMovieMetadataReturnsFalseResponse(organizer: VideoOrganizer):
-    with patch.dict("os.environ", {"ORGANISEMYVIDEO_OMDB_API_KEY": "testkey"}):
+    with patch.dict("os.environ", {"MYVIDEO_OMDB_API_KEY": "testkey"}):
         with patch.object(
             organizer, "_requestJson", return_value={"Response": "False"}
         ):
@@ -3313,7 +3313,7 @@ def testFetchOmdbMovieMetadataReturnsFalseResponse(organizer: VideoOrganizer):
 
 
 def testFetchOmdbMovieMetadataRequiresTitleOrImdb(organizer: VideoOrganizer):
-    with patch.dict("os.environ", {"ORGANISEMYVIDEO_OMDB_API_KEY": "testkey"}):
+    with patch.dict("os.environ", {"MYVIDEO_OMDB_API_KEY": "testkey"}):
         result = organizer._fetchOmdbMovieMetadata({})
     assert result is None
 
@@ -3548,7 +3548,7 @@ def testRenderMoveProgressFitsWithinTerminalWidth(confirmedOrganizer: VideoOrgan
     terminalWidth = 50
 
     with patch(
-        "organiseMyVideo.video.shutil.get_terminal_size",
+        "myVideo.video.shutil.get_terminal_size",
         return_value=MagicMock(columns=terminalWidth),
     ):
         confirmedOrganizer._renderMoveProgress(fakeStderr, longFilename, 512, 1024)
@@ -6040,7 +6040,7 @@ def testResetTvEpisodeTitlesRemembersNotDuplicateChoice(
             confirmedOrganizer, "_shouldPromptInteractively", return_value=True
         ),
         patch.object(confirmedOrganizer, "_readMenuChoice", return_value="n"),
-        patch("organiseMyVideo.videoRescan.APP_CONFIG_FILE", configFile),
+        patch("myVideo.videoRescan.APP_CONFIG_FILE", configFile),
     ):
         with caplog.at_level("INFO"):
             firstStats = confirmedOrganizer.resetTvEpisodeTitles()
@@ -6069,7 +6069,7 @@ def testResetTvEpisodeTitlesRemembersNotDuplicateChoice(
         patch.object(
             followupOrganizer, "_shouldPromptInteractively", return_value=False
         ),
-        patch("organiseMyVideo.videoRescan.APP_CONFIG_FILE", configFile),
+        patch("myVideo.videoRescan.APP_CONFIG_FILE", configFile),
     ):
         with caplog.at_level("INFO"):
             secondStats = followupOrganizer.resetTvEpisodeTitles()
@@ -6377,7 +6377,7 @@ def testTargetedTvDuplicateMergePreflightsFreeSpace(
             return_value=True,
         ),
         patch(
-            "organiseMyVideo.videoRescan.shutil.disk_usage",
+            "myVideo.videoRescan.shutil.disk_usage",
             return_value=MagicMock(free=512),
         ),
         caplog.at_level("ERROR"),
@@ -6394,7 +6394,7 @@ def testTargetedTvDuplicateMergeShowsProgress(
     tmp_path: Path,
     confirmedOrganizer: VideoOrganizer,
 ):
-    from organiseMyVideo.mediaMerge import _TvMergeProgress
+    from myVideo.mediaMerge import _TvMergeProgress
 
     firstRoot = tmp_path / "video1" / "TV"
     secondRoot = tmp_path / "video2" / "TV"
@@ -6406,7 +6406,7 @@ def testTargetedTvDuplicateMergeShowsProgress(
     episode.write_bytes(b"two")
 
     progress = MagicMock(spec=_TvMergeProgress)
-    with patch("organiseMyVideo.mediaMerge._TvMergeProgress", return_value=progress):
+    with patch("myVideo.mediaMerge._TvMergeProgress", return_value=progress):
         confirmedOrganizer._mergeResetTvShowFolderContents(
             duplicate, master, progress=progress
         )
@@ -6629,7 +6629,7 @@ def testVideoOrganizerDoesNotExposeGrokMethods(organizer: VideoOrganizer):
 
 def testGrokModuleRemainsImportableForFutureReuse():
     """The Imagine archive client remains available as a separate module."""
-    import organiseMyVideo.grok as grok_module
+    import myVideo.grok as grok_module
 
     assert hasattr(grok_module, "ImagineArchive")
 
@@ -6644,8 +6644,8 @@ def testMainGrokScanDownloadsSavedGallery():
         "errors": 0,
     }
 
-    with patch("organiseMyVideo.grokGallery.GrokGallery", return_value=gallery):
-        with patch("sys.argv", ["organiseMyVideo", "grok", "--scan"]):
+    with patch("myVideo.grokGallery.GrokGallery", return_value=gallery):
+        with patch("sys.argv", ["myVideo", "grok", "--scan"]):
             omv_main.main()
 
     gallery.downloadGeneratedMedia.assert_called_once()
@@ -6661,8 +6661,8 @@ def testMainGrokScanConfirmAcceptsLongYFlag():
         "errors": 0,
     }
 
-    with patch("organiseMyVideo.grokGallery.GrokGallery", return_value=gallery):
-        with patch("sys.argv", ["organiseMyVideo", "grok", "--scan", "--y"]):
+    with patch("myVideo.grokGallery.GrokGallery", return_value=gallery):
+        with patch("sys.argv", ["myVideo", "grok", "--scan", "--y"]):
             omv_main.main()
 
     gallery.downloadGeneratedMedia.assert_called_once()
@@ -6673,8 +6673,8 @@ def testMainGrokImportFirefoxOption():
     gallery = MagicMock()
     gallery.importFirefoxSession.return_value = True
 
-    with patch("organiseMyVideo.grokGallery.GrokGallery", return_value=gallery):
-        with patch("sys.argv", ["organiseMyVideo", "grok", "--import-firefox"]):
+    with patch("myVideo.grokGallery.GrokGallery", return_value=gallery):
+        with patch("sys.argv", ["myVideo", "grok", "--import-firefox"]):
             omv_main.main()
 
     gallery.importFirefoxSession.assert_called_once()
@@ -6684,10 +6684,10 @@ def testMainCtrlCExitsCleanly(caplog: pytest.LogCaptureFixture):
     organizerInstance = MagicMock()
     organizerInstance.resetLibraryMetadata.side_effect = KeyboardInterrupt
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "--source", "/tmp/source", "--rescan"],
+            ["myVideo", "--source", "/tmp/source", "--rescan"],
         ):
             with patch.object(Path, "is_dir", return_value=True):
                 with caplog.at_level("WARNING"):
@@ -6695,7 +6695,7 @@ def testMainCtrlCExitsCleanly(caplog: pytest.LogCaptureFixture):
 
     assert status == 130
     assert "cancelled by user" in caplog.text
-    assert "organiseMyVideo complete" not in caplog.text
+    assert "myVideo complete" not in caplog.text
 
 
 def testMainLogsStartupProgressBeforeProcessing(
@@ -6705,11 +6705,11 @@ def testMainLogsStartupProgressBeforeProcessing(
     organizerInstance = MagicMock()
 
     with patch(
-        "organiseMyVideo.VideoOrganizer", return_value=organizerInstance
+        "myVideo.VideoOrganizer", return_value=organizerInstance
     ) as mockOrganizer:
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "media", "organise", "--source", str(tmp_path)],
+            ["myVideo", "media", "organise", "--source", str(tmp_path)],
         ):
             with caplog.at_level("INFO"):
                 omv_main.main()
@@ -6732,12 +6732,12 @@ def testMainPassesRefreshFlagToOrganizer(tmp_path: Path):
     organizerInstance = MagicMock()
 
     with patch(
-        "organiseMyVideo.VideoOrganizer", return_value=organizerInstance
+        "myVideo.VideoOrganizer", return_value=organizerInstance
     ) as mockOrganizer:
         with patch(
             "sys.argv",
             [
-                "organiseMyVideo",
+                "myVideo",
                 "media",
                 "organise",
                 "--source",
@@ -6759,11 +6759,11 @@ def testMainAutoModeDisablesPromptsAndSetsSummaryPath(tmp_path: Path):
     organizerInstance = MagicMock()
 
     with patch(
-        "organiseMyVideo.VideoOrganizer", return_value=organizerInstance
+        "myVideo.VideoOrganizer", return_value=organizerInstance
     ) as mockOrganizer:
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "media", "organise", "-s", str(tmp_path), "--auto"],
+            ["myVideo", "media", "organise", "-s", str(tmp_path), "--auto"],
         ):
             omv_main.main()
 
@@ -6797,11 +6797,11 @@ def testMainRescanModeCallsResetLibraryMetadataAndSetsSummaryPath():
     organizerInstance = MagicMock()
 
     with patch(
-        "organiseMyVideo.VideoOrganizer", return_value=organizerInstance
+        "myVideo.VideoOrganizer", return_value=organizerInstance
     ) as mockOrganizer:
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "--source", "/tmp/source", "--rescan"],
+            ["myVideo", "--source", "/tmp/source", "--rescan"],
         ):
             omv_main.main()
 
@@ -6825,10 +6825,10 @@ def testMainRescanModeCallsResetLibraryMetadataAndSetsSummaryPath():
 def testMainRescanRejectsBothPositionalTarget():
     organizerInstance = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "--source", "/tmp/source", "--rescan", "both"],
+            ["myVideo", "--source", "/tmp/source", "--rescan", "both"],
         ):
             with pytest.raises(SystemExit):
                 omv_main.main()
@@ -6840,11 +6840,11 @@ def testMainRescanRejectsBothPositionalTarget():
 def testMainRescanRejectsMoviePositionalTarget():
     organizerInstance = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
         with patch(
             "sys.argv",
             [
-                "organiseMyVideo",
+                "myVideo",
                 "--source",
                 "/tmp/source",
                 "--rescan",
@@ -6861,10 +6861,10 @@ def testMainRescanRejectsMoviePositionalTarget():
 def testMainRescanRejectsTvPositionalTarget():
     organizerInstance = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "--source", "/tmp/source", "--rescan", "tv"],
+            ["myVideo", "--source", "/tmp/source", "--rescan", "tv"],
         ):
             with pytest.raises(SystemExit):
                 omv_main.main()
@@ -6876,10 +6876,10 @@ def testMainRescanRejectsTvPositionalTarget():
 def testMainRescanRejectsSingularMoviePositionalTarget():
     organizerInstance = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
         with patch(
             "sys.argv",
-            ["organiseMyVideo", "--source", "/tmp/source", "--rescan", "movie"],
+            ["myVideo", "--source", "/tmp/source", "--rescan", "movie"],
         ):
             with pytest.raises(SystemExit):
                 omv_main.main()
@@ -6891,11 +6891,11 @@ def testMainRescanRejectsSingularMoviePositionalTarget():
 def testMainRescanMovieFlagCallsResetLibraryMetadataWithMovies():
     organizerInstance = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
         with patch(
             "sys.argv",
             [
-                "organiseMyVideo",
+                "myVideo",
                 "--source",
                 "/tmp/source",
                 "--rescan",
@@ -6913,11 +6913,11 @@ def testMainRescanMovieFlagCallsResetLibraryMetadataWithMovies():
 def testMainRescanVideoFlagCallsResetLibraryMetadataWithTv():
     organizerInstance = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
         with patch(
             "sys.argv",
             [
-                "organiseMyVideo",
+                "myVideo",
                 "--source",
                 "/tmp/source",
                 "--rescan",
@@ -6962,9 +6962,9 @@ def testWriteSummaryReportAppendsTransfersRenamesAndCleanup(
     organizer._writeSummaryReport()
 
     reportText = reportPath.read_text(encoding="utf-8")
-    assert reportText.count("organiseMyVideo") == 2
-    assert "organiseMyVideo DRY-RUN process summary" in reportText
-    assert "organiseMyVideo ACTUAL-RUN rescan summary" in reportText
+    assert reportText.count("myVideo") == 2
+    assert "myVideo DRY-RUN process summary" in reportText
+    assert "myVideo ACTUAL-RUN rescan summary" in reportText
     assert (
         "Transfers:\n" "- from: /tmp/source/movie.mkv\n" "  to:   /library/movie.mkv"
     ) in reportText
@@ -7043,8 +7043,8 @@ def testWriteSummaryReportShowsInvestigations(
 def testMainConfiguresConsoleTimestampWithoutMilliseconds():
     organizerInstance = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
-        with patch("sys.argv", ["organiseMyVideo", "--source", "/tmp/source"]):
+    with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
+        with patch("sys.argv", ["myVideo", "--source", "/tmp/source"]):
             omv_main.main()
 
     consoleHandlers = [
@@ -7065,10 +7065,10 @@ def testMainEnablesDebugLogging():
     previousLevel = omv_main.logger.logger.level
 
     try:
-        with patch("organiseMyVideo.VideoOrganizer", return_value=organizerInstance):
+        with patch("myVideo.VideoOrganizer", return_value=organizerInstance):
             with patch(
                 "sys.argv",
-                ["organiseMyVideo", "--source", "/tmp/source", "--debug"],
+                ["myVideo", "--source", "/tmp/source", "--debug"],
             ):
                 omv_main.main()
 
@@ -7100,7 +7100,7 @@ def testMovieDestinationFilenameSanitisesFilesystemSeparators(
 def testScanItemLogsFlushAfterProgressLine(
     organizer: VideoOrganizer,
 ):
-    from organiseMyVideo import videoRescan as video_rescan_module
+    from myVideo import videoRescan as video_rescan_module
 
     class TerminalBuffer(io.StringIO):
         def isatty(self):

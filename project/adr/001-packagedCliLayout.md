@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted — 2026-08-04
+Accepted — 2026-08-04. The package name is superseded by
+[ADR-013](013-applicationNameMyVideo.md); the layout decision stands.
 
 ## Context
 

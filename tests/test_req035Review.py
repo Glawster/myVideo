@@ -4,9 +4,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo.mediaLocate import locateTvShow
-from organiseMyVideo.showFolders import (
+from myVideo import VideoOrganizer
+from myVideo.mediaLocate import locateTvShow
+from myVideo.showFolders import (
     canonicalMovieFolderName,
     canonicalTvShowFolderName,
     movieFilesystemSafeTitle,
@@ -57,7 +57,7 @@ def testPathLikeMcmTitleBlocksEvenWhenNormalisedIdentityAgrees(tmp_path: Path):
         "tmdbId": "641556",
     }
 
-    with patch("organiseMyVideo.movieIdentityReview.logger.warning") as warning:
+    with patch("myVideo.movieIdentityReview.logger.warning") as warning:
         assert organizer._refuseMovieIdentityChange(movieInfo, folder, feature) is True
 
     report = warning.call_args.args[1]
@@ -90,7 +90,7 @@ def testRuntimeContradictionAddsEvidenceToTitleConflict(tmp_path: Path):
     with patch(
         "organiseMediaStudio.video.probe.videoProbe", return_value=probeResult
     ) as probe:
-        with patch("organiseMyVideo.movieIdentityReview.logger.warning") as warning:
+        with patch("myVideo.movieIdentityReview.logger.warning") as warning:
             assert (
                 organizer._refuseMovieIdentityChange(movieInfo, folder, feature) is True
             )
@@ -111,7 +111,7 @@ def testRuntimeContradictionAloneDoesNotBlockAgreeingIdentity(tmp_path: Path):
 
     probeResult = SimpleNamespace(durationSeconds=91 * 60)
     with patch("organiseMediaStudio.video.probe.videoProbe", return_value=probeResult):
-        with patch("organiseMyVideo.movieIdentityReview.logger.warning") as warning:
+        with patch("myVideo.movieIdentityReview.logger.warning") as warning:
             assert (
                 organizer._refuseMovieIdentityChange(movieInfo, folder, feature)
                 is False
@@ -126,7 +126,7 @@ def testZeroMetadataRuntimeIsNotReported(tmp_path: Path):
 
     probeResult = SimpleNamespace(durationSeconds=89.5 * 60)
     with patch("organiseMediaStudio.video.probe.videoProbe", return_value=probeResult):
-        with patch("organiseMyVideo.movieIdentityReview.logger.warning") as warning:
+        with patch("myVideo.movieIdentityReview.logger.warning") as warning:
             assert (
                 organizer._refuseMovieIdentityChange(movieInfo, folder, feature)
                 is False
@@ -143,7 +143,7 @@ def testShortFeatureIsReportedOnceAsPossiblyIncomplete(tmp_path: Path):
     with patch(
         "organiseMediaStudio.video.probe.videoProbe", return_value=probeResult
     ) as probe:
-        with patch("organiseMyVideo.movieIdentityReview.logger.warning") as warning:
+        with patch("myVideo.movieIdentityReview.logger.warning") as warning:
             assert (
                 organizer._refuseMovieIdentityChange(movieInfo, folder, feature)
                 is False
@@ -193,7 +193,7 @@ def testOrdinaryIdentityConflictWarningIncludesFolderPath(tmp_path: Path):
         "metadataSource": "mcm",
     }
 
-    with patch("organiseMyVideo.movieIdentityReview.logger.warning") as warning:
+    with patch("myVideo.movieIdentityReview.logger.warning") as warning:
         assert organizer._refuseMovieIdentityChange(movieInfo, folder, feature) is True
 
     report = warning.call_args.args[1]

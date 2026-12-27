@@ -186,7 +186,7 @@ def cardVolumeFake(monkeypatch, totalBytes: int, freeBytes: int) -> None:
         f_bavail = freeBytes
 
     monkeypatch.setattr(
-        "organiseMyVideo.cameraInventory.os.statvfs",
+        "myVideo.cameraInventory.os.statvfs",
         lambda path: Stats(),
     )
 
