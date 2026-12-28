@@ -9,7 +9,7 @@ here is not yet implemented. Delivery is governed by
 
 ## Outcome
 
-`organiseMyVideo` will import original GoPro and DJI camera media from an SD
+`myVideo` will import original GoPro and DJI camera media from an SD
 card or copied card directory into the existing video archive. The feature
 will be implemented as importable Python modules and exposed through the
 package's object/action command-line interface.
@@ -140,7 +140,7 @@ documented last-resort fallback.
 A proposed package decomposition is:
 
 ```text
-organiseMyVideo/
+myVideo/
 ├── camera.py
 ├── cameraDetect.py
 ├── cameraMetadata.py
@@ -165,8 +165,8 @@ does not write that catalogue, and inventory does not copy archive files.
 The canonical interface uses nested object/action subcommands:
 
 ```bash
-python -m organiseMyVideo camera import /media/andy/7000-8000
-python -m organiseMyVideo camera import /media/andy/7000-8000 --confirm
+myvideo camera import /media/andy/7000-8000
+myvideo camera import /media/andy/7000-8000 --confirm
 ```
 
 The first form builds and displays a dry-run plan. The second form copies and
@@ -175,8 +175,8 @@ verifies the planned media.
 Existing archives use a separate action:
 
 ```bash
-python -m organiseMyVideo camera migrate
-python -m organiseMyVideo camera migrate --confirm
+myvideo camera migrate
+myvideo camera migrate --confirm
 ```
 
 Migration defaults to a dry-run plan covering the configured GoPro and Drone
@@ -361,7 +361,7 @@ detection, mixed GoPro/DJI input, date precedence and timezone handling,
 GoPro chapter and helper association, DJI SRT association, ignored artifacts,
 duplicate content, conflicting content, dry-run immutability, successful
 verified copy, interrupted-copy cleanup, manifest output, and execution through
-`python -m organiseMyVideo camera import`.
+`myvideo camera import`.
 
 SLR tests use synthetic `DCIM/100CANON` trees covering CR3/JPEG pairs, MP4
 clips, ignored Canon control files, mixed capture dates, duplicate content,
@@ -371,7 +371,7 @@ output, and mixed photo/video routing. They must not mount a real SLR card.
 Migration tests additionally cover conversion from `YYYY-MM-DD`, dating flat
 DJI media, mixed-date legacy directories, companion moves, ambiguous dates,
 non-media root files, collisions, empty-directory cleanup, rollback-plan data,
-and execution through `python -m organiseMyVideo camera migrate`.
+and execution through `myvideo camera migrate`.
 
 The Python application service must also be tested directly to demonstrate
 that camera import works independently of the command-line adapter.

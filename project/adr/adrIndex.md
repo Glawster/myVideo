@@ -18,6 +18,7 @@ in place and link to their replacements.
 | 010 | [Shared media-processing boundary](010-sharedMediaProcessingBoundary.md) | Accepted | [REQ-022](../requirements/features/022-sharedMediaProcessing.md) |
 | 011 | [Journal bounded capture corrections](011-cameraCaptureCorrectionJournal.md) | Accepted | [REQ-024](../requirements/features/024-cameraCaptureTimeCorrection.md), [REQ-033](../requirements/features/033-cameraFolderCaptureCorrection.md) |
 | 012 | [Rugby results from a local fixtures file and cached website results](012-rugbyResultsSources.md) | Accepted | [REQ-041](../requirements/features/041-rugbyVideoFiling.md) |
+| 013 | [Name the application myVideo](013-applicationNameMyVideo.md) | Accepted | [REQ-058](../requirements/features/058-renameMyVideo.md) |
 
 Use `Proposed`, `Accepted`, `Rejected`, `Deprecated`, or `Superseded` as the
 status. Accept a proposed ADR before implementation becomes costly to unwind.

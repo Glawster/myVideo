@@ -3,9 +3,9 @@
 from pathlib import Path
 from unittest.mock import patch
 
-from organiseMyVideo.mediaCatalogue import MediaCatalogue
-from organiseMyVideo.mediaMerge import mergeDuplicateMovies
-from organiseMyVideo.movieLibraryScan import scanMovieLibrary
+from myVideo.mediaCatalogue import MediaCatalogue
+from myVideo.mediaMerge import mergeDuplicateMovies
+from myVideo.movieLibraryScan import scanMovieLibrary
 
 
 def testScanMovieLibraryBuildsLiveRecordsWithoutSqlite(tmp_path: Path):
@@ -51,7 +51,7 @@ def testMovieMergeUsesLiveStorageWhenPersistedCatalogueIsEmpty(tmp_path: Path):
 
     persisted = MediaCatalogue(tmp_path / "empty-catalogue.sqlite")
     with patch(
-        "organiseMyVideo.movieLibraryScan.discoverMovieStorageLocations",
+        "myVideo.movieLibraryScan.discoverMovieStorageLocations",
         return_value=[firstRoot, secondRoot],
     ):
         stats = mergeDuplicateMovies(catalogue=persisted, dryRun=True)

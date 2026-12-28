@@ -5,10 +5,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo import mainLegacy
-from organiseMyVideo.incomingNames import incomingNameNormalise, mediaNameIsAncillary
-from organiseMyVideo.showFolders import movieFilesystemSafeTitle
+from myVideo import VideoOrganizer
+from myVideo import mainLegacy
+from myVideo.incomingNames import incomingNameNormalise, mediaNameIsAncillary
+from myVideo.showFolders import movieFilesystemSafeTitle
 
 
 @pytest.mark.parametrize("site", ["www.UIndex.org", "www.Torrenting.com"])
@@ -52,7 +52,7 @@ def testCleanSourceBoundary(confirmed, tmp_path):
     # Retained quarantine must not be recursively cleaned by subsequent runs.
     organizer.cleanEmptyFolders()
     if confirmed:
-        assert list(source.glob(".organiseMyVideo-quarantine/**/*.mkv"))
+        assert list(source.glob(".myVideo-quarantine/**/*.mkv"))
 
 
 @pytest.mark.parametrize(
@@ -77,7 +77,7 @@ def testCleanRefusesSourceOverlappingLibrary(relativeSource, tmp_path):
     assert folders["errors"] == 1 and folders["removed"] == 0
     assert metadata.is_dir()
     assert (tmp_path / "video" / "www.UIndex.org - Empty").is_dir()
-    assert not list(tmp_path.rglob(".organiseMyVideo-quarantine"))
+    assert not list(tmp_path.rglob(".myVideo-quarantine"))
 
 
 def testCleanAllowsStagingBesideLibrary(tmp_path):
@@ -209,14 +209,14 @@ def testMissingSourceExplainsHowToSetIt(tmp_path, capsys):
 
 def testLegacyCleanFlagStillParses(tmp_path):
     organizer = VideoOrganizer(str(tmp_path))
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         assert mainLegacy.main(["--source", str(tmp_path), "--clean"]) == 0
 
 
 def testCleanNeverDiscoversLibraries(tmp_path):
     organizer = VideoOrganizer(str(tmp_path), dryRun=False)
     with (
-        patch("organiseMyVideo.VideoOrganizer", return_value=organizer),
+        patch("myVideo.VideoOrganizer", return_value=organizer),
         patch.object(
             organizer,
             "scanStorageLocations",
@@ -233,7 +233,7 @@ def testCleanNeverDiscoversLibraries(tmp_path):
 
 def testScanCompatibilityConfirmationIsObservation(tmp_path):
     organizer = MagicMock()
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer) as factory:
+    with patch("myVideo.VideoOrganizer", return_value=organizer) as factory:
         assert mainLegacy.main(["media", "scan", "-s", str(tmp_path), "--confirm"]) == 0
     assert factory.call_args.kwargs["dryRun"] is True
     organizer.cleanNames.assert_not_called()
@@ -336,7 +336,7 @@ def testConfirmedScanRealMediaPipeline(tmp_path):
         return instance
 
     with (
-        patch("organiseMyVideo.VideoOrganizer", side_effect=construct),
+        patch("myVideo.VideoOrganizer", side_effect=construct),
         patch.object(
             VideoOrganizer, "scanStorageLocations", return_value=([storage], [])
         ),
@@ -383,9 +383,7 @@ def testCleanRejectsSymlinkedQuarantine(tmp_path):
     source.mkdir()
     outside = tmp_path / "outside"
     outside.mkdir()
-    (source / ".organiseMyVideo-quarantine").symlink_to(
-        outside, target_is_directory=True
-    )
+    (source / ".myVideo-quarantine").symlink_to(outside, target_is_directory=True)
     empty = source / "empty"
     empty.mkdir()
     organizer = VideoOrganizer(str(source), dryRun=False)
@@ -413,7 +411,7 @@ def testCleanUsesConfiguredSource(tmp_path):
     organizer = VideoOrganizer(str(tmp_path))
     with (
         patch.object(mainLegacy, "_configuredSource", return_value=str(tmp_path)),
-        patch("organiseMyVideo.VideoOrganizer", return_value=organizer) as factory,
+        patch("myVideo.VideoOrganizer", return_value=organizer) as factory,
     ):
         assert mainLegacy.main(["media", "clean"]) == 0
     assert factory.call_args.kwargs["sourceDir"] == str(tmp_path)

@@ -7,8 +7,8 @@ import sqlite3
 import pytest
 
 from cameraFixtures import dashcamTreeBuild
-from organiseMyVideo.cameraInventory import CameraInventory
-from organiseMyVideo.mediaCatalogue import (
+from myVideo.cameraInventory import CameraInventory
+from myVideo.mediaCatalogue import (
     HomeVideoCatalogueRecord,
     MediaCatalogue,
     catalogueSchemaApply,

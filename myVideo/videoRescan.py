@@ -20,14 +20,14 @@ logger = getLogger()
 
 
 def _scanLogTargets() -> tuple:
-    """Return every loaded organiseMyVideo module logger, without repeats.
+    """Return every loaded myVideo module logger, without repeats.
 
     Scan items log through several modules, so all of them are buffered.
     """
     targets = [logger]
     seen = {id(logger)}
     for name, module in list(sys.modules.items()):
-        if module is None or not name.startswith("organiseMyVideo"):
+        if module is None or not name.startswith("myVideo"):
             continue
         target = getattr(module, "logger", None)
         if target is None or id(target) in seen:

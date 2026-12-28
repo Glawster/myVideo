@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import VideoOrganizer
+from myVideo import VideoOrganizer
 
 
 @pytest.fixture

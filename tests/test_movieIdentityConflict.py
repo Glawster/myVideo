@@ -7,10 +7,10 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo.showFolders import movieFilesystemSafeTitle
+from myVideo import VideoOrganizer
+from myVideo.showFolders import movieFilesystemSafeTitle
 
-from organiseMyVideo.movieIdentity import (
+from myVideo.movieIdentity import (
     MOVIE_IDENTITY_AGREE,
     MOVIE_IDENTITY_CONFLICT,
     MOVIE_IDENTITY_PRESERVE_CASE,

@@ -14,7 +14,7 @@ from .cameraInventoryList import cameraInventoryList
 from .constants import (
     CAMERA_INVENTORY_DATABASE,
     applicationStateDirectory,
-    cameraCardLabelFilename,
+    cameraCardLabelFilenames,
 )
 
 CARD_TARGET = re.compile(r"^(?:card)?0*(\d+)$", re.IGNORECASE)
@@ -236,14 +236,16 @@ def _mountedCardFind(
     mountRoots: Optional[Sequence[Path]],
     inventoriedSource: Optional[Path] = None,
 ) -> Path:
-    labelName = cameraCardLabelFilename(cardId)
+    labelNames = cameraCardLabelFilenames(cardId)
     matches: list[Path] = []
     roots = _mountRoots(mountRoots)
     for root in roots:
         if not root.is_dir():
             continue
         for mount in root.iterdir():
-            if mount.is_dir() and (mount / labelName).is_file():
+            if mount.is_dir() and any(
+                (mount / labelName).is_file() for labelName in labelNames
+            ):
                 matches.append(mount.resolve())
     unique = sorted(set(matches))
     if len(unique) > 1:
@@ -267,7 +269,7 @@ def _mountedCardFind(
             return fallback
 
     raise RuntimeError(
-        f"card {cardId:03d} is not mounted with identity file {labelName} "
+        f"card {cardId:03d} is not mounted with identity file {labelNames[0]} "
         "and its latest inventoried mount path is not currently mounted"
     )
 

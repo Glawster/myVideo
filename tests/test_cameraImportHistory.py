@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
-from organiseMyVideo import constants
-from organiseMyVideo.cameraImport import (
+import myVideo.__main__ as applicationMain
+from myVideo import constants
+from myVideo.cameraImport import (
     cameraCardIdResolve,
     cameraImportHistory,
     cameraImportHistorySummary,
@@ -24,7 +24,7 @@ def cameraTreeBuild(tmp_path: Path, cardId: int = 1) -> tuple[Path, Path]:
     card = tmp_path / "card"
     source = card / "DCIM" / "100GOPRO"
     source.mkdir(parents=True)
-    (card / f"organiseMyVideo.{cardId:03d}").write_text(
+    (card / f"myVideo.{cardId:03d}").write_text(
         json.dumps({"cardId": cardId}),
         encoding="utf-8",
     )

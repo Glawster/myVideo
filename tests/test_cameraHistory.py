@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from organiseMyVideo.cameraHistory import cameraHistoryCheck
+from myVideo.cameraHistory import cameraHistoryCheck
 
 
 def _digest(data: bytes) -> str:
@@ -189,7 +189,7 @@ def testLegacyDigestWithoutSize(tmp_path):
 
 
 def testUnreadableRecordedFile(tmp_path, monkeypatch):
-    from organiseMyVideo import cameraHistory
+    from myVideo import cameraHistory
 
     root = tmp_path / "GoPro"
     root.mkdir()
@@ -206,7 +206,7 @@ def testUnreadableRecordedFile(tmp_path, monkeypatch):
 
 
 def testRecordedFileDisappearsDuringRead(tmp_path, monkeypatch):
-    from organiseMyVideo import cameraHistory
+    from myVideo import cameraHistory
 
     root = tmp_path / "GoPro"
     root.mkdir()
@@ -224,7 +224,7 @@ def testRecordedFileDisappearsDuringRead(tmp_path, monkeypatch):
 
 
 def testIncompleteArchiveDoesNotClaimUniqueMatch(tmp_path, monkeypatch):
-    from organiseMyVideo import cameraHistory
+    from myVideo import cameraHistory
 
     root = tmp_path / "GoPro"
     root.mkdir()
@@ -247,7 +247,7 @@ def testIncompleteArchiveDoesNotClaimUniqueMatch(tmp_path, monkeypatch):
 
 
 def testDirectoryScanFailureContinues(tmp_path, monkeypatch):
-    from organiseMyVideo import cameraHistory
+    from myVideo import cameraHistory
 
     def walk(root, onerror):
         onerror(PermissionError("directory denied"))
@@ -258,7 +258,7 @@ def testDirectoryScanFailureContinues(tmp_path, monkeypatch):
 
 
 def testProgressCacheCorruptAndUnwritable(tmp_path, monkeypatch):
-    from organiseMyVideo import cameraHistory
+    from myVideo import cameraHistory
 
     state = cameraHistory.applicationStateDirectory()
     state.mkdir(parents=True)
@@ -291,8 +291,8 @@ def testHistoryCheckSurvivesUnavailableState(tmp_path, monkeypatch):
 
 
 def testHistoryCheckCliExecution(tmp_path, capsys):
-    from organiseMyVideo import __main__ as applicationMain
-    from organiseMyVideo.constants import applicationStateDirectory
+    from myVideo import __main__ as applicationMain
+    from myVideo.constants import applicationStateDirectory
 
     root = tmp_path / "GoPro"
     root.mkdir()
@@ -329,7 +329,7 @@ def testRecordedStatFailureIsUnreadable(tmp_path, monkeypatch):
 
 
 def testArchiveFileDisappearsDuringStat(tmp_path, monkeypatch):
-    from organiseMyVideo import cameraHistory
+    from myVideo import cameraHistory
 
     root = tmp_path / "GoPro"
     root.mkdir()
@@ -348,7 +348,7 @@ def testArchiveFileDisappearsDuringStat(tmp_path, monkeypatch):
 
 def testHashRejectsReplacementDuringRead(tmp_path, monkeypatch):
     import pytest
-    from organiseMyVideo import cameraHistory
+    from myVideo import cameraHistory
 
     path = tmp_path / "clip.mp4"
     path.write_bytes(b"data")

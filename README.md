@@ -1,4 +1,8 @@
-# organiseMyVideo
+# myVideo
+
+The application is called **myVideo** and is run with the lowercase command
+`myvideo`. It was called `organiseMyVideo` until December 2026; see
+[Upgrading from organiseMyVideo](#upgrading-from-organisemyvideo).
 
 Moves video files from a staging directory to organised storage locations and can also clean torrent downloads.
 
@@ -32,9 +36,27 @@ The README is the canonical entry point for repository documentation. The living
 - **Movies** → `<movie location>/Title (Year)/`, in the configured locations such as `/mnt/movies/Movies` and `/mnt/raid/Movies` (`The Title` folders are stored as `Title, The (Year)`; the title stays `The Title`. A different title or release year in metadata is reported and is not applied as a rename. Filesystem-invalid characters are removed before a rename is planned, `Sample.mkv` is not treated as the feature, and an existing folder is found by title and year across every movie location, ignoring case, punctuation and `The` placement. An existing feature file is classified and left in place unless you agree to replace it; the old file is quarantined, never deleted.)
 - **TV shows** → `<TV location>/Show Name/Season N/` (no leading zero), in the configured locations such as `/mnt/video/TV` and `/mnt/raid/TV` (`The Name` folders are stored as `Name, The`; the show title stays `The Name`)
 - **Home video** → `/mnt/media/homeVideo/` (GoPro, Drone, tape transfers, and other personal folders), with dated footage in `byDate/`
-- **Staging/source folder** → `/mnt/video/toFile`, set as `source` in `~/.config/organiseMyVideo/config.json`. Commands that take a staging folder use it when none is given; without it they fall back to `/mnt/video2/toFile`, which no longer exists
+- **Staging/source folder** → `/mnt/video/toFile`, set as `source` in `~/.config/myVideo/config.json`. Commands that take a staging folder use it when none is given; without it they fall back to `/mnt/video2/toFile`, which no longer exists
 - **Rugby matches** → `/mnt/raid/Rugby/<competition>/<season>/`, filed by `media organise --rugby` from fixtures confirmed by RugbyPass, gloucesterrugby.co.uk or your `rugbyFixtures.json`. Normal filing holds `RU.<year>.` matches in the staging folder for it; matches saved from YouTube go to `~/Downloads`, which normal filing does not read
 - **Torrent download folder** → sibling `Downloads` folder next to the source directory, e.g. `/mnt/video/Downloads`
+
+---
+
+## Upgrading from organiseMyVideo
+
+The old command, package and environment variable names are not kept.
+
+1. Reinstall: `pip uninstall organiseMyVideo`, then `pip install -e ".[dev]"`.
+2. Move `~/.config/organiseMyVideo` and `~/.local/state/organiseMyVideo` to
+   `myVideo` in the same places. Leave a link at the old state path, because
+   earlier import manifests and journals record it.
+3. Rename any `ORGANISEMYVIDEO_*` environment variables to `MYVIDEO_*`.
+
+Cards labelled `organiseMyVideo.NNN` are still recognised, and the next
+confirmed `camera scan` relabels them `myVideo.NNN`. Existing
+`.organiseMyVideo-quarantine` folders stay where they are and are still left
+out of cleaning; new quarantined items go to `.myVideo-quarantine`. Earlier
+requirements, decisions and reviews keep the old name as history.
 
 ---
 
@@ -43,11 +65,11 @@ The README is the canonical entry point for repository documentation. The living
 ### Complete daily run
 
 ```bash
-organiseMyVideo            # dry run of the whole daily workflow
-organiseMyVideo --confirm  # run it for real
+myvideo            # dry run of the whole daily workflow
+myvideo --confirm  # run it for real
 ```
 
-With no command, `organiseMyVideo` runs `media clean`, `media organise --rugby`,
+With no command, `myvideo` runs `media clean`, `media organise --rugby`,
 `media organise`, `media organise --adult` and `torrent maintain` in turn, then
 shows a summary of each step. The adult step is skipped when the encrypted
 volume is not mounted. Add `--auto` to organise without questions. Each command
@@ -59,63 +81,63 @@ below can still be run on its own. See the
 Use the object/action command hierarchy for new invocations:
 
 ```bash
-organiseMyVideo media organise /path/to/staging
-organiseMyVideo media organise /path/to/staging --confirm
-organiseMyVideo media organise --merge
-organiseMyVideo media organise --merge --confirm
-organiseMyVideo media organise --auto --replace --confirm
-organiseMyVideo media organise --rugby
-organiseMyVideo media organise --rugby ~/Downloads --confirm
-organiseMyVideo media organise --adult
-organiseMyVideo media organise --adult --confirm
-organiseMyVideo media clean /path/to/staging
-organiseMyVideo media scan
-organiseMyVideo media scan --source /path/to/staging
-organiseMyVideo media scan --show Farscape
-organiseMyVideo media scan --all
-organiseMyVideo library rescan /path/to/staging --target movies
-organiseMyVideo torrent maintain /path/to/staging --clean-names
-organiseMyVideo grok --import-firefox --confirm
-organiseMyVideo grok --scan --confirm
-organiseMyVideo grok --reset --confirm
+myvideo media organise /path/to/staging
+myvideo media organise /path/to/staging --confirm
+myvideo media organise --merge
+myvideo media organise --merge --confirm
+myvideo media organise --auto --replace --confirm
+myvideo media organise --rugby
+myvideo media organise --rugby ~/Downloads --confirm
+myvideo media organise --adult
+myvideo media organise --adult --confirm
+myvideo media clean /path/to/staging
+myvideo media scan
+myvideo media scan --source /path/to/staging
+myvideo media scan --show Farscape
+myvideo media scan --all
+myvideo library rescan /path/to/staging --target movies
+myvideo torrent maintain /path/to/staging --clean-names
+myvideo grok --import-firefox --confirm
+myvideo grok --scan --confirm
+myvideo grok --reset --confirm
 
-organiseMyVideo camera list
-organiseMyVideo camera show --card 12
-organiseMyVideo camera scan -s /media/card --card 12
-organiseMyVideo camera scan -s /media/card --card 12 --confirm
-organiseMyVideo camera archive -s /media/card --card 12
-organiseMyVideo camera archive -s /media/card --card 12 --confirm
-organiseMyVideo camera history --card 12
-organiseMyVideo camera history --check
-organiseMyVideo camera history --card 12 --check
-organiseMyVideo camera location --card 12
-organiseMyVideo camera location --card 12 --set CarBMW
-organiseMyVideo camera location --card 12 --unset
-organiseMyVideo camera format --card 12
-organiseMyVideo camera format --card 12 --confirm
+myvideo camera list
+myvideo camera show --card 12
+myvideo camera scan -s /media/card --card 12
+myvideo camera scan -s /media/card --card 12 --confirm
+myvideo camera archive -s /media/card --card 12
+myvideo camera archive -s /media/card --card 12 --confirm
+myvideo camera history --card 12
+myvideo camera history --check
+myvideo camera history --card 12 --check
+myvideo camera location --card 12
+myvideo camera location --card 12 --set CarBMW
+myvideo camera location --card 12 --unset
+myvideo camera format --card 12
+myvideo camera format --card 12 --confirm
 ```
 
-Run `organiseMyVideo --help` or append `--help` at any command level. See the
+Run `myvideo --help` or append `--help` at any command level. See the
 [command-line interface guide](documentation/commandLineInterface.md) for the
 complete syntax and compatibility policy.
 
 ### Organise video files
 
 ```bash
-python -m organiseMyVideo media organise
-python -m organiseMyVideo media organise --source /path/to/staging
-python -m organiseMyVideo media organise --source /path/to/staging --confirm
-python -m organiseMyVideo media organise --source /path/to/staging --auto --confirm
-python -m organiseMyVideo --rescan --confirm
-python -m organiseMyVideo media organise --debug
+myvideo media organise
+myvideo media organise --source /path/to/staging
+myvideo media organise --source /path/to/staging --confirm
+myvideo media organise --source /path/to/staging --auto --confirm
+myvideo --rescan --confirm
+myvideo media organise --debug
 ```
 
 By default the script runs in **dry-run** mode. Add `--confirm` to actually make changes.
 
 ```bash
-organiseMyVideo media locate
-organiseMyVideo media locate --show Lanterns
-organiseMyVideo media locate --movie "Zone 414"
+myvideo media locate
+myvideo media locate --show Lanterns
+myvideo media locate --movie "Zone 414"
 ```
 
 `media locate` prints catalogued folders as `current` or `unverified`, and
@@ -124,10 +146,10 @@ partial title, optionally including the year (for example `"Zone 414 (2021)"`).
 Movie results include their release year. `--movie` and `--show` are mutually
 exclusive; omit both to list every catalogued TV show.
 
-Use `organiseMyVideo media scan` for the normal existing-library scan. It scans
+Use `myvideo media scan` for the normal existing-library scan. It scans
 both movie and TV libraries together; there is no movie/video selector on this
 canonical command. The normal source comes from the `source` setting in
-`~/.config/organiseMyVideo/config.json`; `--source PATH` is an explicit override.
+`~/.config/myVideo/config.json`; `--source PATH` is an explicit override.
 The normal TV scan checks show-level identity metadata and only descends into shows
 that need repair. Use `--show NAME` for a focused repair across all TV roots,
 matching normalized partial physical folder names or catalogue show titles, and
@@ -155,8 +177,8 @@ removed in titles as scenes are filed. See
 ### Clean source-folder names and remove empty folders
 
 ```bash
-python -m organiseMyVideo --clean
-python -m organiseMyVideo --clean --confirm
+myvideo --clean
+myvideo --clean --confirm
 ```
 
 `--clean` by itself works only on the incoming video source tree:
@@ -169,18 +191,18 @@ python -m organiseMyVideo --clean --confirm
 Recommended workflow:
 
 ```bash
-organiseMyVideo media clean
-organiseMyVideo media clean --confirm
-organiseMyVideo media scan
-organiseMyVideo media organise
+myvideo media clean
+myvideo media clean --confirm
+myvideo media scan
+myvideo media organise
 ```
 
 ### Clean torrent downloads
 
 ```bash
-python -m organiseMyVideo --torrent
-python -m organiseMyVideo --torrent --clean
-python -m organiseMyVideo --torrent --clean --confirm
+myvideo --torrent
+myvideo --torrent --clean
+myvideo --torrent --clean --confirm
 ```
 
 `--torrent` switches the script to torrent cleanup mode and uses the sibling `Downloads` folder for the current source path.
@@ -198,7 +220,7 @@ python -m organiseMyVideo --torrent --clean --confirm
 |--------|-------------|
 | `--source PATH` | Source directory containing files to organize. Defaults to `source` in config.json |
 | `--confirm` | Execute changes. Without this flag the script runs as a dry-run |
-| `--auto` | Run organisation without prompts and write run summary state under `~/.local/state/organiseMyVideo/`. Required when `media organise` runs without a terminal, such as from cron |
+| `--auto` | Run organisation without prompts and write run summary state under `~/.local/state/myVideo/`. Required when `media organise` runs without a terminal, such as from cron |
 | `--replace` | With `media organise --auto`, replace a library movie's feature file with a newly staged copy of the same film without asking. Interactive runs ask `Replace existing? [y/N]` before each replacement |
 | `--clean` | Clean the source directory, or when combined with `--torrent`, also clean prefixed `.torrent` names |
 | `--refresh` | Rebuild the saved metadata library from storage before processing files |

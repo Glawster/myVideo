@@ -37,7 +37,7 @@ class MetadataMixin:
 
     def _promptForTvdbApiKeyIfNeeded(self) -> Optional[str]:
         """Prompt once for a TVDB API key when no credentials are configured."""
-        apiKey = os.environ.get("ORGANISEMYVIDEO_TVDB_API_KEY")
+        apiKey = os.environ.get("MYVIDEO_TVDB_API_KEY")
         if apiKey:
             return apiKey
 
@@ -58,12 +58,12 @@ class MetadataMixin:
         if isinstance(prompted, str):
             apiKey = prompted.strip()
             if apiKey:
-                os.environ["ORGANISEMYVIDEO_TVDB_API_KEY"] = apiKey
+                os.environ["MYVIDEO_TVDB_API_KEY"] = apiKey
                 return apiKey
 
-        # The CLI prompt in ``organiseMyVideo.__main__`` persists the key to
+        # The CLI prompt in ``myVideo.__main__`` persists the key to
         # ``os.environ`` as a side effect and may return ``None`` here.
-        apiKey = os.environ.get("ORGANISEMYVIDEO_TVDB_API_KEY")
+        apiKey = os.environ.get("MYVIDEO_TVDB_API_KEY")
         return apiKey.strip() if apiKey else None
 
     def _logMetadataLibraryAddition(self, mediaType: str, name: str) -> None:
@@ -690,22 +690,22 @@ class MetadataMixin:
         Return a TVDB bearer token from configured environment variables.
 
         Supported configuration:
-        - ``ORGANISEMYVIDEO_TVDB_TOKEN`` for a pre-issued bearer token
-        - ``ORGANISEMYVIDEO_TVDB_API_KEY`` for TVDB API login
-        - ``ORGANISEMYVIDEO_TVDB_PIN`` for API logins that also require a PIN
+        - ``MYVIDEO_TVDB_TOKEN`` for a pre-issued bearer token
+        - ``MYVIDEO_TVDB_API_KEY`` for TVDB API login
+        - ``MYVIDEO_TVDB_PIN`` for API logins that also require a PIN
         """
-        envToken = os.environ.get("ORGANISEMYVIDEO_TVDB_TOKEN")
+        envToken = os.environ.get("MYVIDEO_TVDB_TOKEN")
         if envToken:
             return envToken
 
-        apiKey = os.environ.get("ORGANISEMYVIDEO_TVDB_API_KEY")
+        apiKey = os.environ.get("MYVIDEO_TVDB_API_KEY")
         if not apiKey:
             apiKey = self._promptForTvdbApiKeyIfNeeded()
             if not apiKey:
                 return None
 
         payload = {"apikey": apiKey}
-        pin = os.environ.get("ORGANISEMYVIDEO_TVDB_PIN")
+        pin = os.environ.get("MYVIDEO_TVDB_PIN")
         if pin:
             payload["pin"] = pin
 
@@ -738,7 +738,7 @@ class MetadataMixin:
         if parsed.scheme != "https" or not parsed.netloc:
             raise ValueError(f"refusing malformed metadata URL: {url!r}")
 
-        requestHeaders = {"Accept": "application/json", "User-Agent": "organiseMyVideo"}
+        requestHeaders = {"Accept": "application/json", "User-Agent": "myVideo"}
         if headers:
             requestHeaders.update(headers)
 
@@ -972,7 +972,7 @@ class MetadataMixin:
 
     def _fetchImdbMetadata(self, tvInfo: dict) -> Optional[dict]:
         """Fetch TV episode metadata from IMDb via OMDb when configuration is available."""
-        apiKey = os.environ.get("ORGANISEMYVIDEO_OMDB_API_KEY")
+        apiKey = os.environ.get("MYVIDEO_OMDB_API_KEY")
         if not apiKey:
             return None
 
@@ -1105,7 +1105,7 @@ class MetadataMixin:
 
     def _fetchTmdbMovieMetadata(self, movieInfo: dict) -> Optional[dict]:
         """Fetch movie metadata from TMDB when configuration is available."""
-        apiKey = os.environ.get("ORGANISEMYVIDEO_TMDB_API_KEY")
+        apiKey = os.environ.get("MYVIDEO_TMDB_API_KEY")
         if not apiKey:
             return None
 
@@ -1185,7 +1185,7 @@ class MetadataMixin:
 
     def _fetchOmdbMovieMetadata(self, movieInfo: dict) -> Optional[dict]:
         """Fetch movie metadata from OMDb when configuration is available."""
-        apiKey = os.environ.get("ORGANISEMYVIDEO_OMDB_API_KEY")
+        apiKey = os.environ.get("MYVIDEO_OMDB_API_KEY")
         if not apiKey:
             return None
 
@@ -1252,7 +1252,7 @@ class MetadataMixin:
 
         request = urllib.request.Request(
             url,
-            headers={"User-Agent": "organiseMyVideo"},
+            headers={"User-Agent": "myVideo"},
         )
         try:
             with urllib.request.urlopen(request, timeout=30) as response:

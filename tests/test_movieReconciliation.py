@@ -5,9 +5,9 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-from organiseMyVideo.incomingNames import mediaNameIsDisposableJunk
-from organiseMyVideo.seasonFolders import _filesIdentical
-from organiseMyVideo.showFolders import (
+from myVideo.incomingNames import mediaNameIsDisposableJunk
+from myVideo.seasonFolders import _filesIdentical
+from myVideo.showFolders import (
     _movieFilesIdentical,
     movieFolderCollisionReport,
     movieFolderContentDescribe,
@@ -121,8 +121,8 @@ def testLargeMovieComparisonDisplaysProgress(tmp_path: Path):
     stream = _TtyBuffer()
 
     with (
-        patch("organiseMyVideo.showFolders.sys.stderr", stream),
-        patch("organiseMyVideo.showFolders._LARGE_COMPARISON_BYTES", 1),
+        patch("myVideo.showFolders.sys.stderr", stream),
+        patch("myVideo.showFolders._LARGE_COMPARISON_BYTES", 1),
     ):
         assert _movieFilesIdentical(left, right)
 

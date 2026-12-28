@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point: ``python -m organiseMyVideo``."""
+"""Entry point: ``python -m myVideo``."""
 
 import argparse
 import json
@@ -28,7 +28,7 @@ setApplication(thisApplication)
 logger = getLogger(includeConsole=False)
 
 try:
-    APP_VERSION = version("organiseMyVideo")
+    APP_VERSION = version("myVideo")
 except PackageNotFoundError:
     APP_VERSION = "0.7.0"
 
@@ -68,19 +68,19 @@ def _persistTvdbApiKey(key: str, configPath: Path) -> Optional[str]:
     config = _loadAppConfig(configPath)
     config["tvdb_api_key"] = cleaned
     _saveAppConfig(configPath, config)
-    os.environ["ORGANISEMYVIDEO_TVDB_API_KEY"] = cleaned
+    os.environ["MYVIDEO_TVDB_API_KEY"] = cleaned
     logger.value("saved TVDB API key config", configPath)
     return cleaned
 
 
 def _loadTvdbApiKeyFromConfig(configPath: Path) -> None:
     """Load a saved TVDB API key into the environment when one is not set."""
-    if os.environ.get("ORGANISEMYVIDEO_TVDB_API_KEY"):
+    if os.environ.get("MYVIDEO_TVDB_API_KEY"):
         return
     config = _loadAppConfig(configPath)
     configured = config.get("tvdb_api_key")
     if isinstance(configured, str) and configured.strip():
-        os.environ["ORGANISEMYVIDEO_TVDB_API_KEY"] = configured.strip()
+        os.environ["MYVIDEO_TVDB_API_KEY"] = configured.strip()
 
 
 def _configuredSource(configPath: Path) -> str:
@@ -183,13 +183,13 @@ Not found:
             summary = (
                 f"FIREFOX SESSION IMPORTED\n"
                 f"  Session file: {sessionFile}\n\n"
-                f"Run 'organiseMyVideo grok --scan --confirm' to download media."
+                f"Run 'myvideo grok --scan --confirm' to download media."
             )
         else:
             summary = (
                 "FIREFOX SESSION IMPORT FAILED\n\n"
                 "Make sure you are logged into grok.com in Firefox,\n"
-                "then run 'organiseMyVideo grok --import-firefox' again."
+                "then run 'myvideo grok --import-firefox' again."
             )
         drawBox(summary)
         return
@@ -201,7 +201,7 @@ Files handled:    {grokStats['downloaded']}
 Already present:  {grokStats['skipped']}
 Errors:           {grokStats['errors']}
 Session file:     {sessionFile}
-  (use 'organiseMyVideo grok --reset --confirm' to force re-login)
+  (use 'myvideo grok --reset --confirm' to force re-login)
 """
     drawBox(summary)
 
@@ -286,6 +286,7 @@ def _misplacedLegacyFlag(argv: Sequence[str]) -> Optional[tuple[str, str]]:
 def buildParser(*, internalCamera: bool = False) -> argparse.ArgumentParser:
     """Return the public CLI parser, including the grok subcommand."""
     parser = argparse.ArgumentParser(
+        prog="myvideo",
         description=(
             "Organise video files into movie, TV, rugby and adult stores. With no "
             "command, run the complete daily workflow: media clean, media organise "
@@ -341,7 +342,7 @@ def buildParser(*, internalCamera: bool = False) -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--key",
-        help="TVDB API key to save to ~/.config/organiseMyVideo/config.json",
+        help="TVDB API key to save to ~/.config/myVideo/config.json",
     )
     parser.set_defaults(
         curses=True,
@@ -1385,7 +1386,7 @@ _LEGACY_MODE_FLAGS = (
 
 
 def _isCompleteRun(args: argparse.Namespace) -> bool:
-    """Return True for a bare ``organiseMyVideo`` with no command or mode flag."""
+    """Return True for a bare ``myvideo`` with no command or mode flag."""
     if getattr(args, "command", None) is not None:
         return False
     return not any(getattr(args, flag, False) for flag in _LEGACY_MODE_FLAGS)
@@ -1461,7 +1462,7 @@ def _runCompleteWorkflow(
     """
     if not args.auto and not _stdinIsTerminal():
         parser.error(
-            "organiseMyVideo asks questions while organising and needs a "
+            "myVideo asks questions while organising and needs a "
             "terminal; add --auto to run unattended"
         )
     dryRun = not args.confirm
@@ -1592,7 +1593,7 @@ def main(argv: Optional[Sequence[str]] = None, *, internalCamera: bool = False) 
             return _runMediaLocate(["--movie", movie])
         return _runMediaLocate(["--show", show] if show is not None else [])
     runStart()
-    logger.doing("organiseMyVideo starting")
+    logger.doing("myVideo starting")
     line()
 
     if dryRun:
@@ -1621,7 +1622,7 @@ def main(argv: Optional[Sequence[str]] = None, *, internalCamera: bool = False) 
         return 130
 
     line()
-    logger.done("organiseMyVideo complete")
+    logger.done("myVideo complete")
     return status
 
 

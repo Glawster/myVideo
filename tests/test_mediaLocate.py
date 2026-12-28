@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo.mediaCatalogue import MediaCatalogue
-from organiseMyVideo.mediaLocate import locateMedia, locateMovie, locateTvShow
+from myVideo.mediaCatalogue import MediaCatalogue
+from myVideo.mediaLocate import locateMedia, locateMovie, locateTvShow
 
 
 def _catalogueWithShows(tmp_path: Path) -> MediaCatalogue:
@@ -82,7 +82,7 @@ def testLocateMediaReturnsMoviesAndTv(tmp_path: Path):
 
 
 def testLocateMovieThroughPublicCli(tmp_path, capsys):
-    from organiseMyVideo.cli import main
+    from myVideo.cli import main
 
     root = tmp_path / "Movies"
     for name in ("Zone 414 (2021)", "Zone 414 Returns (2026)"):
@@ -122,7 +122,7 @@ def testLocateMovieThroughPublicCli(tmp_path, capsys):
 
 
 def testLocateRequiresSearch():
-    from organiseMyVideo.cli import main
+    from myVideo.cli import main
 
     with pytest.raises(SystemExit) as error:
         main(["media", "locate"])
@@ -130,7 +130,7 @@ def testLocateRequiresSearch():
 
 
 def testLegacyLocateSelectorsAreRejected():
-    from organiseMyVideo.cli import main
+    from myVideo.cli import main
 
     with pytest.raises(SystemExit) as error:
         main(["media", "locate", "--movie", "Zone"])

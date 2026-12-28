@@ -10,13 +10,13 @@ from pathlib import Path
 import pytest
 from cameraFixtures import jpegWithExif
 
-from organiseMyVideo.cameraCorrectionExecution import cameraCorrectionExecute
-from organiseMyVideo.cameraCorrectionFolder import cameraCorrectionFolderPlan
-from organiseMyVideo.cameraCorrectionStore import (
+from myVideo.cameraCorrectionExecution import cameraCorrectionExecute
+from myVideo.cameraCorrectionFolder import cameraCorrectionFolderPlan
+from myVideo.cameraCorrectionStore import (
     correctionJournalRead,
     correctionTimestampRead,
 )
-from organiseMyVideo.filesystemOperations import FilesystemOperations
+from myVideo.filesystemOperations import FilesystemOperations
 
 
 def exifRead(path):
@@ -215,7 +215,7 @@ def testIndependentGoProAndJpegAcceptance(media):
 
 @pytest.mark.parametrize("failure", ["write", "verify", "after-write", "after-publish"])
 def testMetadataFailureRetainsOriginalsAndResumes(media, monkeypatch, failure):
-    import organiseMyVideo.cameraCorrectionExecution as execution
+    import myVideo.cameraCorrectionExecution as execution
 
     originals = {path: digestRead(path) for path in media[0].iterdir()}
     plan = planRead(media)
@@ -337,7 +337,7 @@ def testConditionalMtimeAndJournalOnlyChangedValues(media, mtime):
 
 
 def testCopiedRawCheckpointResumesWithoutSecondOffset(media, monkeypatch):
-    import organiseMyVideo.cameraCorrectionExecution as execution
+    import myVideo.cameraCorrectionExecution as execution
 
     original = execution._correctionCheckpoint
 
@@ -378,8 +378,8 @@ def testDuplicateSidecarStillReceivesMtimeCorrection(media):
 
 
 def testLegacyCatalogueOnlyCorrectionCanBeUpgraded(media):
-    from organiseMyVideo.cameraCorrectionMetadata import CORRECTION_EVIDENCE_KEYS
-    from organiseMyVideo.cameraCorrectionStore import correctionJournalWrite
+    from myVideo.cameraCorrectionMetadata import CORRECTION_EVIDENCE_KEYS
+    from myVideo.cameraCorrectionStore import correctionJournalWrite
 
     preview = planRead(media)
     legacy = preview.payload
@@ -419,7 +419,7 @@ def testExactConditionalMtimePolicy(
 ):
     from datetime import timedelta, timezone
 
-    from organiseMyVideo.cameraCorrectionMetadata import correctionMetadataPlan
+    from myVideo.cameraCorrectionMetadata import correctionMetadataPlan
 
     path = tmp_path / "file.SRT"
     path.write_text("sidecar")

@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from organiseMyVideo.filesystemOperations import FilesystemOperations
-from organiseMyVideo.showFolders import (
+from myVideo.filesystemOperations import FilesystemOperations
+from myVideo.showFolders import (
     canonicalMovieFolderName,
     canonicalTvShowFolderName,
     movieFilesystemSafeTitle,

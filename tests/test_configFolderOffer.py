@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyVideo import VideoOrganizer, mainLegacy
+from myVideo import VideoOrganizer, mainLegacy
 
 
 def _args(**values) -> argparse.Namespace:
@@ -154,7 +154,7 @@ def _runClean(source: Path, stores: list[Path]):
 
     organizer = VideoOrganizer(str(source))
     with (
-        patch("organiseMyVideo.VideoOrganizer", return_value=organizer),
+        patch("myVideo.VideoOrganizer", return_value=organizer),
         patch.object(
             organizer, "_loadConfiguredStorageLocations", return_value=([], stores)
         ),

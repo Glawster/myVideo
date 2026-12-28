@@ -3,7 +3,7 @@
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import organiseMyVideo.__main__ as applicationMain
+import myVideo.__main__ as applicationMain
 
 
 def testOrganiseSkipsSeasonNormalisationWhenMockStorageScanHasNoLocations(
@@ -14,7 +14,7 @@ def testOrganiseSkipsSeasonNormalisationWhenMockStorageScanHasNoLocations(
     organizer = MagicMock()
     organizer.scanStorageLocations.return_value = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         status = applicationMain.main(["media", "organise", str(tmp_path)])
 
     assert status == 0

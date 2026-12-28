@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
+import myVideo.__main__ as applicationMain
 
 
 @pytest.mark.parametrize(

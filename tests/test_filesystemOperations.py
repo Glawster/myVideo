@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyVideo.filesystemOperations import FilesystemOperations
+from myVideo.filesystemOperations import FilesystemOperations
 
 
 def testDryRunRecordsMoveWithoutMutation(tmp_path: Path):
@@ -141,7 +141,7 @@ def testQuarantineMovesContentToRecoverableLocation(tmp_path: Path):
     assert not source.exists()
     assert quarantinePath.read_bytes() == b"torrent"
     assert quarantinePath == (
-        source.parent / ".organiseMyVideo-quarantine" / "obsolete.torrent"
+        source.parent / ".myVideo-quarantine" / "obsolete.torrent"
     )
     assert filesystem.operations[0].action == "quarantine"
 
@@ -156,7 +156,7 @@ def testQuarantineNumbersClashesWithoutDatedFolders(tmp_path: Path):
         tracker.write_text(str(index))
         paths.append(filesystem.quarantine(tracker, sourceRoot=tmp_path))
 
-    quarantine = tmp_path / ".organiseMyVideo-quarantine"
+    quarantine = tmp_path / ".myVideo-quarantine"
     assert [path.name for path in paths] == [
         "Torrent Downloaded From XXXClub.to .nfo",
         "Torrent Downloaded From XXXClub.to  (2).nfo",
@@ -168,7 +168,7 @@ def testQuarantineNumbersClashesWithoutDatedFolders(tmp_path: Path):
 
 def testQuarantineNumbersWholeFolderName(tmp_path: Path):
     filesystem = FilesystemOperations(dryRun=False)
-    (tmp_path / ".organiseMyVideo-quarantine" / "Show.2020").mkdir(parents=True)
+    (tmp_path / ".myVideo-quarantine" / "Show.2020").mkdir(parents=True)
     folder = tmp_path / "Show.2020"
     folder.mkdir()
 
@@ -187,7 +187,7 @@ def testDryRunQuarantinePlansDistinctNames(tmp_path: Path):
         planned.append(filesystem.quarantine(folder / "a.nfo", sourceRoot=tmp_path))
 
     assert [path.name for path in planned] == ["a.nfo", "a (2).nfo"]
-    assert not (tmp_path / ".organiseMyVideo-quarantine").exists()
+    assert not (tmp_path / ".myVideo-quarantine").exists()
 
 
 def testRemoveFileHonoursDryRun(tmp_path: Path):

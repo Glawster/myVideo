@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "organiseMyVideo"
+name = "myVideo"
 version = "0.7.0"
 description = "Safely organise video, audio, torrent, and generated media libraries."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "mutagen",
-    "organiseMediaStudio @ git+ssh://git@github.com/Glawster/organiseMediaStudio.git@e9df4a21c0a7e5f1454f177aabe254f3e5b54040",
+    "organiseMediaStudio @ git+ssh://git@github.com/Glawster/organiseMediaStudio.git@df15044ce26c99b1a39507553da4fe8c1e0ac864",
     "organiseMyProjects @ git+https://github.com/Glawster/organiseMyProjects.git@0aa24c1ca875c12919c14fab939ab24e0d82a24c",
     "playwright>=1.50.0",
     "xai-sdk",
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-organiseMyVideo = "organiseMyVideo.cli:main"
+myvideo = "myVideo.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["organiseMyVideo*"]
+include = ["myVideo*"]
 
 [tool.black]
 target-version = ["py310"]

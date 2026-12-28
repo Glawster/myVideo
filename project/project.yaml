@@ -1,4 +1,4 @@
-name: organiseMyVideo
+name: myVideo
 purpose: Safely organise and catalogue staged, library, camera, and generated media.
 audience:
   - Maintainers of the configured media library

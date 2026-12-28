@@ -4,13 +4,13 @@ import json
 import shutil
 from pathlib import Path
 
-from organiseMyVideo import video as videoModule
-from organiseMyVideo.mediaCatalogue import (
+from myVideo import video as videoModule
+from myVideo.mediaCatalogue import (
     LOCATION_STATES,
     MediaCatalogue,
     _removeStale,
 )
-from organiseMyVideo.video import VideoMixin
+from myVideo.video import VideoMixin
 
 _MOVIE_KIND = frozenset({"movie"})
 _TV_KIND = frozenset({"tv"})

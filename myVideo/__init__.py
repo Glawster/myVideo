@@ -1,22 +1,22 @@
-"""organiseMyVideo — video-file organiser package.
+"""myVideo — video-file organiser package.
 
 Public surface
 --------------
-``VideoOrganizer``   The main class.  Assembles :class:`~organiseMyVideo.video.VideoMixin`,
-                     :class:`~organiseMyVideo.torrent.TorrentMixin`, via
+``VideoOrganizer``   The main class.  Assembles :class:`~myVideo.video.VideoMixin`,
+                     :class:`~myVideo.torrent.TorrentMixin`, via
                      multiple inheritance.
 
-Imagine generation, listing, and download live in :mod:`organiseMyVideo.grok`
+Imagine generation, listing, and download live in :mod:`myVideo.grok`
 as a Python service. The ``grok`` CLI command handles the Firefox-backed Grok
 gallery workflow. Camera-card inventory lives in
-:mod:`organiseMyVideo.cameraInventory` and is exposed as ``camera inventory``.
+:mod:`myVideo.cameraInventory` and is exposed as ``camera inventory``.
 None of these concerns is mixed into :class:`VideoOrganizer`.
 """
 
-import shutil  # re-exported so patch("organiseMyVideo.shutil.move") still works in tests
+import shutil  # re-exported so patch("myVideo.shutil.move") still works in tests
 from pathlib import (
     Path,
-)  # re-exported so patch("organiseMyVideo.Path") still works in tests
+)  # re-exported so patch("myVideo.Path") still works in tests
 
 from organiseMyProjects.logUtils import getLogger, setApplication  # type: ignore
 
@@ -53,9 +53,9 @@ class VideoOrganizer(
 
     Combines all domain-specific mixins into a single class:
 
-    * :class:`~organiseMyVideo.video.VideoMixin` — parse filenames, move files,
+    * :class:`~myVideo.video.VideoMixin` — parse filenames, move files,
       clean names and empty folders.
-    * :class:`~organiseMyVideo.torrent.TorrentMixin` — remove stale torrent files
+    * :class:`~myVideo.torrent.TorrentMixin` — remove stale torrent files
       and clean torrent-site name prefixes.
     """
 

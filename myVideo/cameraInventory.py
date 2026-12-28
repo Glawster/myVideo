@@ -17,6 +17,7 @@ from organiseMyProjects.logUtils import getLogger  # type: ignore
 from .cameraMetadata import metadataCaptureRead
 from .constants import (
     CAMERA_CARD_LABEL_LEGACY_FILENAME,
+    CAMERA_CARD_LABEL_PATTERN,
     CAMERA_INVENTORY_DATABASE,
     GROK_VISION_MODEL,
     cameraCardLabelFilename,
@@ -45,7 +46,7 @@ IGNORED_FILE_NAMES = {
     "desktop.ini",
     CAMERA_CARD_LABEL_LEGACY_FILENAME.lower(),
 }
-CARD_LABEL_NAME = re.compile(r"^organiseMyVideo\.(\d{3,})$")
+CARD_LABEL_NAME = CAMERA_CARD_LABEL_PATTERN
 CID_BRANDS = {
     0x01: "Panasonic",
     0x02: "Toshiba",
@@ -741,7 +742,7 @@ def _cardLabelLocate(root: Path) -> tuple[Optional[Path], Optional[int]]:
 def _cardLabelPayload(record: CardInventoryRecord) -> dict:
     counts = record.fileCounts
     return {
-        "application": "organiseMyVideo",
+        "application": "myVideo",
         "cameraKinds": list(record.cameraKinds),
         "cameraModel": record.cameraModel,
         "cameraSerial": record.cameraSerial,

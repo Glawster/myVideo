@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo import __main__ as applicationMain
-from organiseMyVideo import cameraImport as cameraImportModule
+from myVideo import __main__ as applicationMain
+from myVideo import cameraImport as cameraImportModule
 
 
 def testCameraImportParserAcceptsExpectedCardId():
@@ -56,7 +56,7 @@ def testUnlabelledExpectedCardGivesInventoryCommand(
     message = str(caught.value)
     assert "no numbered card label" in message
     assert (
-        f"organiseMyVideo camera inventory -s {source} --card 4 --confirm"
+        f"myvideo camera inventory -s {source} --card 4 --confirm"
         in message
     )
 

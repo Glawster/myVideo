@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-import organiseMyVideo.cameraMigration as cameraMigration
-from organiseMyVideo.cameraMigration import cameraMonthDuplicatesReconcile
+import myVideo.cameraMigration as cameraMigration
+from myVideo.cameraMigration import cameraMonthDuplicatesReconcile
 
 
 def _write(path: Path, content: bytes) -> Path:

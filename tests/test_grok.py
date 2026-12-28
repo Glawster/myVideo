@@ -5,9 +5,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import organiseMyVideo.__main__ as omv_main
-from organiseMyVideo.grok import ImagineArchive, grokCommandRun
-from organiseMyVideo import constants
+import myVideo.__main__ as omv_main
+from myVideo.grok import ImagineArchive, grokCommandRun
+from myVideo import constants
 
 
 class FakeFileOutput:
@@ -217,7 +217,7 @@ def testDownloadConfirmWritesAndSkipsExisting(tmp_path):
 
 
 def testHelpListsGrokSubcommand(capsys):
-    with patch("sys.argv", ["organiseMyVideo", "--help"]):
+    with patch("sys.argv", ["myVideo", "--help"]):
         with pytest.raises(SystemExit) as exc_info:
             omv_main.main()
 

@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
+from .constants import QUARANTINE_FOLDER_NAME
+
 
 @dataclass(frozen=True)
 class FilesystemOperation:
@@ -335,7 +337,7 @@ class FilesystemOperations:
         root = self.quarantineRoot
         if root is None:
             owner = Path(sourceRoot) if sourceRoot is not None else path.parent
-            root = owner / ".organiseMyVideo-quarantine"
+            root = owner / QUARANTINE_FOLDER_NAME
         # Items sit directly in the quarantine folder; a name clash gets a
         # numbered name rather than a dated subfolder.
         destination = self._uniquePath(root / path.name)

@@ -3,13 +3,13 @@
 from io import StringIO
 from pathlib import Path
 
-from organiseMyVideo.filesystemOperations import FilesystemOperations
-from organiseMyVideo.mediaCatalogue import (
+from myVideo.filesystemOperations import FilesystemOperations
+from myVideo.mediaCatalogue import (
     MovieCatalogueRecord,
     TvEpisodeCatalogueRecord,
     TvSeriesCatalogueRecord,
 )
-from organiseMyVideo.mediaMerge import MovieLibraryMerger, TvLibraryMerger
+from myVideo.mediaMerge import MovieLibraryMerger, TvLibraryMerger
 
 
 class _TtyStream(StringIO):

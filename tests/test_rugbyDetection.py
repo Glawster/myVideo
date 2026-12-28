@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import pytest
 
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo.rugbyDetection import rugbyMatchReason
+from myVideo import VideoOrganizer
+from myVideo.rugbyDetection import rugbyMatchReason
 
 
 @pytest.mark.parametrize(

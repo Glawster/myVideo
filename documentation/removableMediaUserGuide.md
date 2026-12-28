@@ -1,6 +1,6 @@
 # Removable media user guide
 
-This guide covers numbered removable-media handling in `organiseMyVideo`, including
+This guide covers numbered removable-media handling in `myVideo`, including
 camera SD cards and USB storage. A numeric card ID is durable for the life of the
 physical medium. Inventory snapshots describe what was on the medium at a point in
 time; import manifests record what was copied into the archive.
@@ -10,10 +10,10 @@ time; import manifests record what was copied into the archive.
 The normal read-only commands are deliberately small in number:
 
 ```bash
-organiseMyVideo camera inventory --list
-organiseMyVideo camera inventory --card 18
-organiseMyVideo camera import --list
-organiseMyVideo camera import --card 18
+myvideo camera inventory --list
+myvideo camera inventory --card 18
+myvideo camera import --list
+myvideo camera import --card 18
 ```
 
 They mean:
@@ -48,16 +48,16 @@ new/unregistered
 Inventory is non-destructive. Preview a scan:
 
 ```bash
-organiseMyVideo camera inventory -s /media/andy/CARD --card 4
+myvideo camera inventory -s /media/andy/CARD --card 4
 ```
 
 Persist the inventory and durable identity:
 
 ```bash
-organiseMyVideo camera inventory -s /media/andy/CARD --card 4 --confirm
+myvideo camera inventory -s /media/andy/CARD --card 4 --confirm
 ```
 
-The medium receives an identity file such as `organiseMyVideo.004`. Once labelled,
+The medium receives an identity file such as `myVideo.004`. Once labelled,
 that numeric ID remains the identity of the physical medium.
 
 Inventory options such as `--brand`, `--reassign`, `--location`, `--set-location`,
@@ -68,7 +68,7 @@ itself means show the stored details/history for that card.
 ## List all cards
 
 ```bash
-organiseMyVideo camera inventory --list
+myvideo camera inventory --list
 ```
 
 The compact register contains Card, Status, Archived, Type, Size, Camera, Location,
@@ -80,7 +80,7 @@ has successful archive evidence. It is not a permanent property of the card.
 ## Show one card
 
 ```bash
-organiseMyVideo camera inventory --card 18
+myvideo camera inventory --card 18
 ```
 
 The one-card view is the authoritative human-readable card report. It includes
@@ -142,26 +142,26 @@ Formatting is the explicit transition from `available` to `empty`.
 Show the stored location:
 
 ```bash
-organiseMyVideo camera inventory --card 4 --location
+myvideo camera inventory --card 4 --location
 ```
 
 Set it, previewing first and then confirming:
 
 ```bash
-organiseMyVideo camera inventory --card 4 --set-location "Car JSZ5017"
-organiseMyVideo camera inventory --card 4 --set-location "Car JSZ5017" --confirm
+myvideo camera inventory --card 4 --set-location "Car JSZ5017"
+myvideo camera inventory --card 4 --set-location "Car JSZ5017" --confirm
 ```
 
 Mark a card missing:
 
 ```bash
-organiseMyVideo camera inventory --card 4 --set-location missing --confirm
+myvideo camera inventory --card 4 --set-location missing --confirm
 ```
 
 Remove a card's location once it is back in the drawer and no longer in use:
 
 ```bash
-organiseMyVideo camera location --card 4 --unset
+myvideo camera location --card 4 --unset
 ```
 
 The card then has no active location, so its status falls back to `empty`,
@@ -173,7 +173,7 @@ When scanning a card, metadata overrides such as brand remain source-scoped, for
 example:
 
 ```bash
-organiseMyVideo camera inventory -s /media/andy/CARD --card 4 --brand Transcend --confirm
+myvideo camera inventory -s /media/andy/CARD --card 4 --brand Transcend --confirm
 ```
 
 ## Preview and run an import
@@ -181,13 +181,13 @@ organiseMyVideo camera inventory -s /media/andy/CARD --card 4 --brand Transcend 
 Preview:
 
 ```bash
-organiseMyVideo camera import -s /media/andy/CARD --card 4
+myvideo camera import -s /media/andy/CARD --card 4
 ```
 
 Confirm:
 
 ```bash
-organiseMyVideo camera import -s /media/andy/CARD --card 4 --confirm
+myvideo camera import -s /media/andy/CARD --card 4 --confirm
 ```
 
 With a source present, `--card 4` is an identity assertion. It does not assign an ID
@@ -202,14 +202,14 @@ snapshot where possible.
 Full manifest history for one card:
 
 ```bash
-organiseMyVideo camera history --card 4
+myvideo camera history --card 4
 ```
 
 Verify recorded destinations, for all cards or one card:
 
 ```bash
-organiseMyVideo camera history --check
-organiseMyVideo camera history --card 4 --check
+myvideo camera history --check
+myvideo camera history --card 4 --check
 ```
 
 Checks preserve manifests and archive files. `ok` means the recorded path matches
@@ -227,8 +227,8 @@ Searches use the GoPro, Drone, Dashcam or date-folder roots inferred from manife
 Older manifests name the date folder `By Date`; the standard name is `byDate`.
 
 Progress is shown during checking and archive indexing. A completed index caches
-only its file count in `$XDG_STATE_HOME/organiseMyVideo/cameraHistoryProgress.json`
-(default `~/.local/state/organiseMyVideo/`). Subsequent totals are estimates;
+only its file count in `$XDG_STATE_HOME/myVideo/cameraHistoryProgress.json`
+(default `~/.local/state/myVideo/`). Subsequent totals are estimates;
 no cached digest is used as evidence. A missing, corrupt or unwritable cache does
 not prevent checking. Incomplete scans do not replace the previous estimate.
 
@@ -242,7 +242,7 @@ CAMERA IMPORT HISTORY — CARD 004
 IMPORT 2026/09/15 12:34
   Source root:   /media/card
   Archive root:  /mnt/media/homeVideo/GoPro/2026/09/15
-  Manifest:      ~/.local/state/organiseMyVideo/cameraImports/camera-import-....json
+  Manifest:      ~/.local/state/myVideo/cameraImports/camera-import-....json
   Result:        2 copied, 1 already present
 
   Result           Source              Archive
@@ -255,7 +255,7 @@ Each asset still occupies one logical line. Failed assets include their error at
 end of the row. The underlying manifests are stored under:
 
 ```text
-~/.local/state/organiseMyVideo/cameraImports/
+~/.local/state/myVideo/cameraImports/
 ```
 
 ## Format an archived card for reuse
@@ -264,18 +264,18 @@ A card whose latest content has been safely archived becomes `available`. Previe
 wipe first:
 
 ```bash
-organiseMyVideo camera inventory --format card18
+myvideo camera inventory --format card18
 ```
 
 Then confirm the destructive operation:
 
 ```bash
-organiseMyVideo camera inventory --format card18 -y
+myvideo camera inventory --format card18 -y
 ```
 
 The format workflow verifies archive evidence and removable-device identity, preserves
 the supported filesystem family, labels the filesystem `Card18`, recreates
-`organiseMyVideo.018`, and writes a new empty inventory snapshot.
+`myVideo.018`, and writes a new empty inventory snapshot.
 
 After formatting, the current state becomes `empty`. The latest snapshot itself has no
 archive requirement, while `Last archived` and `Previous archives` continue to show
@@ -287,7 +287,7 @@ OMV cannot know that a card has acquired new content until it is inventoried aga
 After reuse, run:
 
 ```bash
-organiseMyVideo camera inventory -s /media/andy/CARD --card 4 --confirm
+myvideo camera inventory -s /media/andy/CARD --card 4 --confirm
 ```
 
 A new non-empty snapshot without matching successful archive evidence changes the

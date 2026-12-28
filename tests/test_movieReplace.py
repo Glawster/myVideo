@@ -9,16 +9,16 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
-from organiseMyVideo import VideoOrganizer
-from organiseMyVideo import movieReplace
-from organiseMyVideo.movieReplace import (
+import myVideo.__main__ as applicationMain
+from myVideo import VideoOrganizer
+from myVideo import movieReplace
+from myVideo.movieReplace import (
     MovieFileFacts,
     readReplacementJournal,
     replacementJournalPath,
 )
 
-QUARANTINE = ".organiseMyVideo-quarantine"
+QUARANTINE = ".myVideo-quarantine"
 
 
 def _sha(path: Path) -> str:
@@ -480,7 +480,7 @@ def testReplaceCannotBeCombinedWithAdult(tmp_path: Path, capsys):
 def testOrganiseSetsReplaceMode(tmp_path: Path, flags: list, replaceMode: bool):
     organizer = MagicMock()
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         status = applicationMain.main(
             ["media", "organise", str(tmp_path), "--auto", *flags]
         )
@@ -494,7 +494,7 @@ def testFailedReplacementExitsNonZero(tmp_path: Path):
     organizer = MagicMock()
     organizer.replaceStats = {"replaced": 0, "declined": 0, "refused": 0, "failed": 1}
 
-    with patch("organiseMyVideo.VideoOrganizer", return_value=organizer):
+    with patch("myVideo.VideoOrganizer", return_value=organizer):
         status = applicationMain.main(
             ["media", "organise", str(tmp_path), "--auto", "--replace", "--confirm"]
         )

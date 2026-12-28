@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import pytest
 
-import organiseMyVideo.__main__ as applicationMain
-from organiseMyVideo.adultFiling import (
+import myVideo.__main__ as applicationMain
+from myVideo.adultFiling import (
     AdultRelease,
     adultFileName,
     adultFilingPlan,
@@ -207,7 +207,7 @@ def testConfirmedRunMovesVideoAndTidiesReleaseFolder(tmp_path: Path):
     filed = destination / "PervMom" / "PervMom-261004-Lexi Luna.mp4"
     assert filed.read_bytes() == b"video"
     assert not folder.exists()
-    quarantined = list((source / ".organiseMyVideo-quarantine").rglob("*.nfo"))
+    quarantined = list((source / ".myVideo-quarantine").rglob("*.nfo"))
     assert len(quarantined) == 1
     assert (stats.moved, stats.errors) == (1, 0)
 
@@ -251,7 +251,7 @@ def testFailedMoveKeepsSourceAndCountsError(tmp_path: Path):
     video.write_bytes(b"x")
 
     with patch(
-        "organiseMyVideo.filesystemOperations.FilesystemOperations.move",
+        "myVideo.filesystemOperations.FilesystemOperations.move",
         side_effect=OSError("disk full"),
     ):
         stats = adultFilingRun(source, destination, dryRun=False)
@@ -271,8 +271,8 @@ def adultConfig(tmp_path: Path, monkeypatch):
     patch must target ``mainLegacy``. The built-in defaults are redirected too,
     so a missing config value can never fall back to a real folder.
     """
-    import organiseMyVideo.adultFiling as adultFiling
-    import organiseMyVideo.mainLegacy as mainLegacy
+    import myVideo.adultFiling as adultFiling
+    import myVideo.mainLegacy as mainLegacy
 
     configPath = tmp_path / "config.json"
     monkeypatch.setattr(mainLegacy, "_getAppConfigPath", lambda: configPath)
@@ -427,7 +427,7 @@ def testGivenFoldersCanBeSavedToTheirOwnConfigKeys(
 
 ## title words (REQ-047)
 
-from organiseMyVideo.adultTitleWords import (  # noqa: E402
+from myVideo.adultTitleWords import (  # noqa: E402
     adultTitleClean,
 )
 

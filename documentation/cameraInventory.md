@@ -10,13 +10,13 @@ behaviour is extended by
 
 ## Outcome
 
-`organiseMyVideo` catalogues a mounted camera SD card or copied card directory
+`myVideo` catalogues a mounted camera SD card or copied card directory
 against an operator-assigned numeric card ID. Each confirmed run stores a snapshot:
 date range, sold size, free space, file counts, camera identity and content analysis.
 GoPro, DJI, dash-cam, Canon SLR, and numbered USB media use the shared removable-media catalogue.
 
 Inventory never imports archive files. Confirmed inventory writes a durable identity
-such as `organiseMyVideo.018` at the card root and appends a SQLite snapshot. Camera
+such as `myVideo.018` at the card root and appends a SQLite snapshot. Camera
 archive import remains the separate `camera import` action.
 
 ## Canonical query commands
@@ -24,8 +24,8 @@ archive import remains the separate `camera import` action.
 Use:
 
 ```bash
-organiseMyVideo camera inventory --list
-organiseMyVideo camera inventory --card 18
+myvideo camera inventory --list
+myvideo camera inventory --card 18
 ```
 
 `--list` shows all known cards in the compact register. `--card 18` shows all useful
@@ -79,9 +79,9 @@ available; otherwise `-` is shown.
 The source may be positional or supplied with `-s/--source`:
 
 ```bash
-organiseMyVideo camera inventory /media/andy/CARD --card 18
-organiseMyVideo camera inventory -s /media/andy/CARD --card 18
-organiseMyVideo camera inventory -s /media/andy/CARD --card 18 --confirm
+myvideo camera inventory /media/andy/CARD --card 18
+myvideo camera inventory -s /media/andy/CARD --card 18
+myvideo camera inventory -s /media/andy/CARD --card 18 --confirm
 ```
 
 The first two forms are dry-run scans. `--confirm` persists the snapshot and writes the
@@ -95,8 +95,8 @@ A supplied ID that conflicts with an existing on-card identity is refused unless
 `--reassign` is explicitly requested and confirmed:
 
 ```bash
-organiseMyVideo camera inventory -s /media/andy/CARD --card 5 --reassign
-organiseMyVideo camera inventory -s /media/andy/CARD --card 5 --reassign --confirm
+myvideo camera inventory -s /media/andy/CARD --card 5 --reassign
+myvideo camera inventory -s /media/andy/CARD --card 5 --reassign --confirm
 ```
 
 ## Metadata and action overrides
@@ -107,10 +107,10 @@ Options such as `--brand`, `--location`, `--set-location`, `--reassign`, and
 Examples:
 
 ```bash
-organiseMyVideo camera inventory -s /media/andy/CARD --card 18 --brand Transcend --confirm
-organiseMyVideo camera inventory --card 18 --location
-organiseMyVideo camera inventory --card 18 --set-location "Car Rufus" --confirm
-organiseMyVideo camera inventory --format card18
+myvideo camera inventory -s /media/andy/CARD --card 18 --brand Transcend --confirm
+myvideo camera inventory --card 18 --location
+myvideo camera inventory --card 18 --set-location "Car Rufus" --confirm
+myvideo camera inventory --format card18
 ```
 
 With a source present, `--card 18` means scan that physical card using/asserting ID 18.
@@ -173,13 +173,13 @@ text; it does not invent keywords when analysis is unavailable.
 Snapshots are stored in:
 
 ```text
-$XDG_STATE_HOME/organiseMyVideo/mediaCatalogue.sqlite
+$XDG_STATE_HOME/myVideo/mediaCatalogue.sqlite
 ```
 
 or, when `XDG_STATE_HOME` is unset:
 
 ```text
-~/.local/state/organiseMyVideo/mediaCatalogue.sqlite
+~/.local/state/myVideo/mediaCatalogue.sqlite
 ```
 
 Tables, columns and indexes use camelCase identifiers.

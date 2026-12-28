@@ -8,14 +8,14 @@ from pathlib import Path
 import pytest
 from cameraFixtures import jpegWithExif, videoWithCreationWrite
 
-from organiseMyVideo import constants
-from organiseMyVideo.cameraCorrectionExecution import cameraCorrectionExecute
-from organiseMyVideo.cameraCorrectionFolder import cameraCorrectionFolderPlan
-from organiseMyVideo.cameraCorrectionStore import correctionTimestampRead
-from organiseMyVideo.cameraImport import cameraImportHistory
-from organiseMyVideo.cameraMetadata import metadataCaptureRead
-from organiseMyVideo.cameraPlan import CameraImportPlanner
-from organiseMyVideo.filesystemOperations import FilesystemOperations
+from myVideo import constants
+from myVideo.cameraCorrectionExecution import cameraCorrectionExecute
+from myVideo.cameraCorrectionFolder import cameraCorrectionFolderPlan
+from myVideo.cameraCorrectionStore import correctionTimestampRead
+from myVideo.cameraImport import cameraImportHistory
+from myVideo.cameraMetadata import metadataCaptureRead
+from myVideo.cameraPlan import CameraImportPlanner
+from myVideo.filesystemOperations import FilesystemOperations
 
 
 @pytest.fixture
@@ -122,7 +122,7 @@ def testFolderPreviewAndExecutionWithoutInventedImports(folder, tmp_path):
 
 
 def testRequestedMp4CliAndCompanionProvenance(folder, monkeypatch, capsys):
-    from organiseMyVideo.__main__ import main
+    from myVideo.__main__ import main
 
     source, root, database, manifests = folder
     for path in source.iterdir():
@@ -323,7 +323,7 @@ def testUnsafeSourcePathsAndDestinationOverlapRejected(folder):
 
 
 def testScopeSelectorsMutuallyExclusiveAndRequired():
-    from organiseMyVideo.cameraCli import _cameraParserBuild
+    from myVideo.cameraCli import _cameraParserBuild
 
     common = [
         "correct-time",
@@ -353,7 +353,7 @@ def testChangedOriginalAfterPreviewRetained(folder):
 
 
 def testChangingMetadataDuringSnapshotIsBlocked(folder, monkeypatch):
-    from organiseMyVideo import cameraCorrectionFolder as module
+    from myVideo import cameraCorrectionFolder as module
 
     original = module.metadataCaptureDetailsRead
 
@@ -370,7 +370,7 @@ def testChangingMetadataDuringSnapshotIsBlocked(folder, monkeypatch):
 
 
 def testUnreadableMediaAndDirectoryReportedWithoutPartialScope(folder, monkeypatch):
-    from organiseMyVideo import cameraCorrectionFolder as module
+    from myVideo import cameraCorrectionFolder as module
 
     original = module.mediaHashCalculate
 
@@ -499,7 +499,7 @@ def testTimezoneMismatchReportsBothReferenceValues(folder):
 
 @pytest.mark.parametrize("short", [False, True])
 def testCorrectionOptionNames(short):
-    from organiseMyVideo.cameraCli import _cameraParserBuild
+    from myVideo.cameraCli import _cameraParserBuild
 
     options = (
         ["-s", "-r", "-R", "-a", "-f"]
@@ -537,7 +537,7 @@ def testCorrectionOptionNames(short):
 
 @pytest.mark.parametrize("obsolete", ["--reference-file", "--actual-at"])
 def testCorrectionObsoleteOptionsRejected(obsolete, capsys):
-    from organiseMyVideo.cameraCli import _cameraParserBuild
+    from myVideo.cameraCli import _cameraParserBuild
 
     with pytest.raises(SystemExit) as error:
         _cameraParserBuild().parse_args(
@@ -562,7 +562,7 @@ def testCorrectionObsoleteOptionsRejected(obsolete, capsys):
 
 
 def testCorrectionReasonRequired():
-    from organiseMyVideo.cameraCli import _cameraParserBuild
+    from myVideo.cameraCli import _cameraParserBuild
 
     with pytest.raises(SystemExit) as error:
         _cameraParserBuild().parse_args(
@@ -582,7 +582,7 @@ def testCorrectionReasonRequired():
 
 
 def testSuccessiveSamePathCorrectionsPreserveAuditAndUseCurrentEvidence(folder):
-    from organiseMyVideo.cameraCorrectionStore import (
+    from myVideo.cameraCorrectionStore import (
         correctionJournalRead,
         correctionJournalWrite,
     )
@@ -644,7 +644,7 @@ def testCompletedCorrectionReleasesSourceForFreshMedia(folder):
 
 
 def testSecondCorrectionFailureResumesWithoutChangingFirstAudit(folder, monkeypatch):
-    from organiseMyVideo.cameraCorrectionStore import correctionJournalRead
+    from myVideo.cameraCorrectionStore import correctionJournalRead
 
     first = folderExecute(folder, folderPlan(folder, selectedFiles=("G0010000.JPG",)))
     current = Path(first["assets"][0]["destinationPath"])
@@ -694,7 +694,7 @@ def testCompletedOperationInvalidatesAnOlderIndependentPreview(folder):
 
 
 def testCleanupFailureResumesBeforeSealingAudit(folder, monkeypatch):
-    from organiseMyVideo.cameraCorrectionStore import correctionJournalRead
+    from myVideo.cameraCorrectionStore import correctionJournalRead
 
     plan = folderPlan(folder)
     remove = FilesystemOperations.removeFile

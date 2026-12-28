@@ -8,14 +8,14 @@ from pathlib import Path
 import pytest
 from cameraFixtures import jpegWithExif, videoWithCreationWrite
 
-from organiseMyVideo import constants
-from organiseMyVideo.cameraCorrection import cameraCorrectionPlan
-from organiseMyVideo.cameraCorrectionExecution import cameraCorrectionExecute
-from organiseMyVideo.cameraCorrectionStore import correctionTimestampRead
-from organiseMyVideo.cameraImport import CameraImporter
-from organiseMyVideo.cameraMetadata import metadataCaptureRead
-from organiseMyVideo.cameraPlan import CameraImportPlanner
-from organiseMyVideo.filesystemOperations import FilesystemOperations
+from myVideo import constants
+from myVideo.cameraCorrection import cameraCorrectionPlan
+from myVideo.cameraCorrectionExecution import cameraCorrectionExecute
+from myVideo.cameraCorrectionStore import correctionTimestampRead
+from myVideo.cameraImport import CameraImporter
+from myVideo.cameraMetadata import metadataCaptureRead
+from myVideo.cameraPlan import CameraImportPlanner
+from myVideo.filesystemOperations import FilesystemOperations
 
 
 @pytest.fixture
@@ -264,7 +264,7 @@ def testCardReuseAndChangedRuleIsolation(imported):
 
 
 def testCatalogueUpdatePreservesInventoryAndRawEvidence(imported):
-    from organiseMyVideo.mediaCatalogue import catalogueSchemaApply
+    from myVideo.mediaCatalogue import catalogueSchemaApply
 
     plan = correctionPlan(imported)
     database = imported[2]
@@ -295,7 +295,7 @@ def testCatalogueUpdatePreservesInventoryAndRawEvidence(imported):
 def testCliPreviewConfirmationHelpAndInvalidAnchor(
     imported, monkeypatch, capsys, tmp_path
 ):
-    from organiseMyVideo.__main__ import main
+    from myVideo.__main__ import main
 
     result, root, database, _ = imported
     monkeypatch.setattr(constants, "MEDIA_CATALOGUE_DATABASE", database)
@@ -501,15 +501,13 @@ def testManifestFailureLeavesAllOriginalsUsable(imported, monkeypatch):
 
 
 def testCliInterruptReturns130(imported, monkeypatch, capsys):
-    from organiseMyVideo.cameraCli import _cameraParserBuild
-    from organiseMyVideo.cameraCorrectionCli import cameraCorrectionCliRun
+    from myVideo.cameraCli import _cameraParserBuild
+    from myVideo.cameraCorrectionCli import cameraCorrectionCliRun
 
     def interrupt(*args, **kwargs):
         raise KeyboardInterrupt()
 
-    monkeypatch.setattr(
-        "organiseMyVideo.cameraCorrectionCli.cameraCorrectionPlan", interrupt
-    )
+    monkeypatch.setattr("myVideo.cameraCorrectionCli.cameraCorrectionPlan", interrupt)
     args = _cameraParserBuild().parse_args(
         [
             "correct-time",
@@ -615,7 +613,7 @@ def testDifferentRuleIntroducedAfterPreviewIsRejected(imported, monkeypatch):
     plan = correctionPlan(imported)
     altered = dict(plan.payload, ruleId="another-rule")
     monkeypatch.setattr(
-        "organiseMyVideo.cameraCorrectionExecution.correctionJournalRead",
+        "myVideo.cameraCorrectionExecution.correctionJournalRead",
         lambda *args: [altered],
     )
     with pytest.raises(ValueError, match="scope changed"):
@@ -624,7 +622,7 @@ def testDifferentRuleIntroducedAfterPreviewIsRejected(imported, monkeypatch):
 
 
 def testExistingCatalogueReadonlyPreviewAndChangedContentFallback(imported):
-    from organiseMyVideo.cameraCorrectionStore import correctionEffectiveCaptureRead
+    from myVideo.cameraCorrectionStore import correctionEffectiveCaptureRead
 
     _, _, database, _ = imported
     database.parent.mkdir(parents=True)
@@ -643,7 +641,7 @@ def testExistingCatalogueReadonlyPreviewAndChangedContentFallback(imported):
 
 
 def testConflictingPersistedEffectiveTimestampsAreNotChosenArbitrarily(imported):
-    from organiseMyVideo.cameraCorrectionStore import correctionEffectiveCaptureRead
+    from myVideo.cameraCorrectionStore import correctionEffectiveCaptureRead
 
     plan = correctionPlan(imported)
     correctionExecute(imported, plan)
@@ -659,8 +657,8 @@ def testConflictingPersistedEffectiveTimestampsAreNotChosenArbitrarily(imported)
 
 
 def testCliBlockedAndExecutionError(imported, monkeypatch, capsys):
-    from organiseMyVideo.cameraCli import _cameraParserBuild
-    from organiseMyVideo.cameraCorrectionCli import cameraCorrectionCliRun
+    from myVideo.cameraCli import _cameraParserBuild
+    from myVideo.cameraCorrectionCli import cameraCorrectionCliRun
 
     result, root, database, _ = imported
     monkeypatch.setattr(constants, "MEDIA_CATALOGUE_DATABASE", database)
@@ -696,11 +694,11 @@ def testCliBlockedAndExecutionError(imported, monkeypatch, capsys):
 def testHistoryCanLocateCorrectedImportWithoutRewritingEvidence(
     imported, monkeypatch, tmp_path
 ):
-    from organiseMyVideo.cameraHistory import cameraHistoryCheck
+    from myVideo.cameraHistory import cameraHistoryCheck
 
     result, root, _, _ = imported
     monkeypatch.setattr(
-        "organiseMyVideo.cameraHistory.applicationStateDirectory",
+        "myVideo.cameraHistory.applicationStateDirectory",
         lambda: tmp_path / "history-state",
     )
     correctionExecute(imported, correctionPlan(imported))
@@ -717,7 +715,7 @@ def testUnsupportedExclusivePublicationRetainsOriginals(imported, monkeypatch):
     def unsupported(*args, **kwargs):
         raise OSError("hard links unsupported")
 
-    monkeypatch.setattr("organiseMyVideo.filesystemOperations.os.link", unsupported)
+    monkeypatch.setattr("myVideo.filesystemOperations.os.link", unsupported)
     with pytest.raises(OSError, match="hard links"):
         correctionExecute(imported, plan)
     assert all(Path(asset["sourcePath"]).exists() for asset in plan.payload["assets"])
@@ -737,8 +735,8 @@ def testCompanionAddedAfterPreviewBlocksBeforeStateWrite(imported):
 
 
 def testSuccessiveManifestCorrectionsFollowCurrentMediaAndKeepHistory(imported):
-    from organiseMyVideo.cameraHistory import cameraHistoryCheck
-    from organiseMyVideo.cameraCorrectionStore import correctionJournalRead
+    from myVideo.cameraHistory import cameraHistoryCheck
+    from myVideo.cameraCorrectionStore import correctionJournalRead
 
     first = correctionExecute(imported, correctionPlan(imported))
     firstManifest = Path(first["manifestPath"]).read_bytes()

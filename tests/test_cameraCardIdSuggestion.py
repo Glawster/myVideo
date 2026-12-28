@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from cameraFixtures import cardTreeBuild
-from organiseMyVideo.cameraInventory import CameraInventory
+from myVideo.cameraInventory import CameraInventory
 
 
 def testUnlabelledCardSuggestsOneWhenCatalogueIsEmpty(tmp_path: Path):

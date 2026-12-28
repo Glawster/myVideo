@@ -5,14 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from organiseMyVideo.cameraFormat import (
+from myVideo.cameraFormat import (
     cameraFormatPlan,
     cameraFormatRun,
     cameraFormatSummary,
     cameraFormatTargetId,
 )
-from organiseMyVideo.cameraInventory import CameraInventory
-from organiseMyVideo.cameraInventoryList import cameraInventoryList, cameraInventoryListSummary
+from myVideo.cameraInventory import CameraInventory
+from myVideo.cameraInventoryList import cameraInventoryList, cameraInventoryListSummary
 
 
 def _inventoryCreate(
@@ -86,7 +86,7 @@ def testCameraFormatPlanAllowsLatestArchivedContent(tmp_path: Path):
     _archiveLatest(databasePath, manifests, 18)
     mount = tmp_path / "media" / "1E2D-4694"
     mount.mkdir(parents=True)
-    (mount / "organiseMyVideo.018").write_text('{"cardId": 18}', encoding="utf-8")
+    (mount / "myVideo.018").write_text('{"cardId": 18}', encoding="utf-8")
 
     plan = cameraFormatPlan(
         "card18",
@@ -108,7 +108,7 @@ def testCameraFormatPlanRefusesUnarchivedCameraMedia(tmp_path: Path):
     databasePath = _inventoryCreate(tmp_path, 18)
     mount = tmp_path / "media" / "1E2D-4694"
     mount.mkdir(parents=True)
-    (mount / "organiseMyVideo.018").write_text('{"cardId": 18}', encoding="utf-8")
+    (mount / "myVideo.018").write_text('{"cardId": 18}', encoding="utf-8")
 
     with pytest.raises(RuntimeError, match="camera media is not archived"):
         cameraFormatPlan(
@@ -124,7 +124,7 @@ def testCameraFormatPlanAllowsUserReviewOfOtherFilesystemContent(tmp_path: Path)
     databasePath = _inventoryCreate(tmp_path, 1, review=True)
     mount = tmp_path / "media" / "7000-8000"
     mount.mkdir(parents=True)
-    (mount / "organiseMyVideo.001").write_text('{"cardId": 1}', encoding="utf-8")
+    (mount / "myVideo.001").write_text('{"cardId": 1}', encoding="utf-8")
 
     plan = cameraFormatPlan(
         "card1",
@@ -147,7 +147,7 @@ def testConfirmedFormatRepairsAndVerifiesStaleVolumeLabel(tmp_path: Path):
     _archiveLatest(databasePath, manifests, 7)
     mount = tmp_path / "media" / "Card7"
     mount.mkdir(parents=True)
-    (mount / "organiseMyVideo.007").write_text('{"cardId": 7}', encoding="utf-8")
+    (mount / "myVideo.007").write_text('{"cardId": 7}', encoding="utf-8")
 
     state = {"label": "Card18"}
     commands: list[list[str]] = []
@@ -199,7 +199,7 @@ def testConfirmedFormatRefusesFalseSuccessWhenLabelDoesNotChange(tmp_path: Path)
     _archiveLatest(databasePath, manifests, 7)
     mount = tmp_path / "media" / "Card18"
     mount.mkdir(parents=True)
-    (mount / "organiseMyVideo.007").write_text('{"cardId": 7}', encoding="utf-8")
+    (mount / "myVideo.007").write_text('{"cardId": 7}', encoding="utf-8")
 
     def runner(command):
         values = list(command)

@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from organiseMyVideo.filesystemOperations import FilesystemOperations
-from organiseMyVideo.seasonFolders import (
+from myVideo.filesystemOperations import FilesystemOperations
+from myVideo.seasonFolders import (
     canonicalSeasonFolderName,
     normaliseTvSeasonFolders,
 )

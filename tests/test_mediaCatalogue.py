@@ -10,11 +10,11 @@ import io
 import pytest
 
 from cameraFixtures import cardVolumeFake, dashcamTreeBuild
-from organiseMyVideo import constants
-from organiseMyVideo import metadata as metadataModule
-from organiseMyVideo.cameraInventory import CameraInventory
-from organiseMyVideo.mediaCatalogue import MediaCatalogue
-from organiseMyVideo.video import VideoMixin
+from myVideo import constants
+from myVideo import metadata as metadataModule
+from myVideo.cameraInventory import CameraInventory
+from myVideo.mediaCatalogue import MediaCatalogue
+from myVideo.video import VideoMixin
 
 
 def _libraryTree(tmp_path: Path) -> tuple[Path, Path]:
@@ -123,9 +123,9 @@ def testLibraryRescanUpdatesSharedCatalogue(tmp_path: Path):
 def testCatalogueBuffersWarningsUntilTvProgressFinishes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    from organiseMyVideo import mediaCatalogue as media_catalogue_module
-    from organiseMyVideo import metadata as metadata_module
-    from organiseMyVideo import video as video_module
+    from myVideo import mediaCatalogue as media_catalogue_module
+    from myVideo import metadata as metadata_module
+    from myVideo import video as video_module
 
     class TerminalBuffer(io.StringIO):
         def isatty(self):
@@ -327,7 +327,7 @@ def testCatalogueAddsTvProviderIdColumnsToOlderFiles(tmp_path: Path):
         );
         """)
     connection.close()
-    from organiseMyVideo.mediaCatalogue import catalogueSchemaApply
+    from myVideo.mediaCatalogue import catalogueSchemaApply
 
     connection = sqlite3.connect(databasePath)
     catalogueSchemaApply(connection)

@@ -27,7 +27,7 @@ def __getattr__(name: str):
 
 def _cameraImportParserBuild() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="organiseMyVideo camera import",
+        prog="myvideo camera import",
         description="plan/import camera media or inspect recorded imports",
     )
     parser.add_argument(
@@ -71,7 +71,7 @@ def _cameraImportParserBuild() -> argparse.ArgumentParser:
 
 def _cameraInventoryListParserBuild() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="organiseMyVideo camera inventory",
+        prog="myvideo camera inventory",
         description="list registered camera cards",
     )
     parser.add_argument(
@@ -111,7 +111,7 @@ def _cameraInventoryCardRun(arguments: Sequence[str]) -> int:
     from .cameraInventoryList import cameraInventoryFullSummary, cameraInventoryList
 
     parser = argparse.ArgumentParser(
-        prog="organiseMyVideo camera inventory",
+        prog="myvideo camera inventory",
         description="show all known details for one numbered card",
     )
     parser.add_argument("--card", type=int, required=True)
@@ -132,7 +132,7 @@ def _cameraInventoryCardRun(arguments: Sequence[str]) -> int:
 
 def _cameraInventoryFormatParserBuild() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="organiseMyVideo camera inventory",
+        prog="myvideo camera inventory",
         description="format an archived numbered card and record a fresh empty inventory",
     )
     parser.add_argument(
@@ -170,7 +170,7 @@ def _cameraInventoryFormatRun(arguments: Sequence[str]) -> int:
 
 def _cameraInventoryLocationParserBuild() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="organiseMyVideo camera location",
+        prog="myvideo camera location",
         description="show or update the physical location of a numbered card",
     )
     parser.add_argument("--card", type=int, required=True)
@@ -359,7 +359,7 @@ def _cameraImportRunPatch(
             if actualCardId is None:
                 raise RuntimeError(
                     f"camera source has no numbered card label; register card {expectedCardId} first with: "
-                    f"organiseMyVideo camera inventory -s {source} --card {expectedCardId} --confirm"
+                    f"myvideo camera inventory -s {source} --card {expectedCardId} --confirm"
                 )
             kwargs["expectedCardId"] = expectedCardId
         if progressCallback is not None:
