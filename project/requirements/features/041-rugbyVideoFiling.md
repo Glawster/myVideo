@@ -244,3 +244,5 @@ path must come from configuration.
   RugbyPass internationals results, and left the ten movies in `toFile` alone.
 - 2026-12-06: updated by [REQ-052](052-filedNameFormat.md) — files are dated `yymmdd` with `-` for ` - `, and the
   205 files already in the store were renamed once to match.
+- 2026-12-28: updated by [REQ-059](059-undatedRugbyDownloads.md) — an undated download may be matched to the
+  one game played in the seven days before it.

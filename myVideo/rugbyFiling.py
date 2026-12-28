@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
@@ -33,6 +33,8 @@ logger = getLogger()
 
 DEFAULT_RUGBY_STORE = "/mnt/raid/Rugby"
 RUGBY_JOURNAL_NAME = "rugbyFiling.jsonl"
+# An undated download is matched to a game played at most this long before it.
+RUGBY_DOWNLOAD_WINDOW = timedelta(days=7)
 
 # Item outcomes, in the order the summary reports them.
 MOVE = "move"
@@ -55,6 +57,7 @@ class RugbyFilingItem:
     fixture: Optional[RugbyFixture] = None
     destination: Optional[Path] = None
     candidates: list[RugbyFixture] = field(default_factory=list)
+    downloaded: Optional[date] = None  # set when the download date chose the fixture
 
 
 @dataclass
@@ -177,6 +180,28 @@ def rugbyFixtureCandidates(
     return list(unique.values())
 
 
+def rugbyFixtureByDownload(
+    parsed: RugbyNameParse,
+    candidates: Iterable[RugbyFixture],
+    downloaded: date,
+) -> Optional[RugbyFixture]:
+    """Return the one candidate played shortly before an undated download.
+
+    Home and away must be as named, so a return fixture cannot be chosen. The
+    download date only picks between fixtures; the fixture gives the date.
+    """
+    if parsed.played is not None or parsed.year is not None:
+        return None
+    recent = [
+        fixture
+        for fixture in candidates
+        if timedelta(0) <= downloaded - fixture.played <= RUGBY_DOWNLOAD_WINDOW
+        and _sideKey(fixture.home) == _sideKey(parsed.home)
+        and _sideKey(fixture.away) == _sideKey(parsed.away)
+    ]
+    return recent[0] if len(recent) == 1 else None
+
+
 ## naming
 
 
@@ -271,6 +296,12 @@ def rugbyFilingPlan(
             item.reason = "the name does not look like a rugby match"
             continue
         item.candidates = rugbyFixtureCandidates(parsed, fixtures, competitions)
+        if len(item.candidates) > 1:
+            # The modified time is when the download finished (REQ-059).
+            downloaded = date.fromtimestamp(path.stat().st_mtime)
+            recent = rugbyFixtureByDownload(parsed, item.candidates, downloaded)
+            if recent is not None:
+                item.candidates, item.downloaded = [recent], downloaded
         if len(item.candidates) != 1:
             item.status = HELD
             item.reason = (
@@ -343,6 +374,10 @@ def _evidenceLines(item: RugbyFilingItem) -> list[str]:
         lines.append(f"destination: {item.destination}")
     if item.fixture is not None:
         lines.append(f"evidence: {item.fixture.describe()}")
+    if item.downloaded is not None:
+        lines.append(
+            f"chosen by download date: {item.downloaded.isoformat()}, no date in the name"
+        )
     for candidate in item.candidates if item.fixture is None else ():
         lines.append(f"candidate: {candidate.describe()}")
     if item.reason:
