@@ -2,7 +2,8 @@
 
 Two forms are understood: ``RU.<year>.`` release names, and the free-form names
 of saved web videos such as
-``14 FULL MATCH Exeter Chiefs v Gloucester Hartpury 01 11 25 - You.mp4``.
+``14 FULL MATCH Exeter Chiefs v Gloucester Hartpury 01 11 25 - You.mp4`` or
+``LIVE JAECOO PWR Saracens vs Gloucester Hartpury.mkv``.
 Parsing is pure; the fixtures decide what a name means.
 """
 
@@ -36,7 +37,9 @@ _PART = re.compile(
     r"\b(?:part|pt)[ ._-]?(\d)\b|\b(1st|2nd|first|second)[ ._-]half\b", re.I
 )
 _HIGHLIGHTS = re.compile(r"\bhighlights?\b", re.I)
+# "LIVE" is noise only at the start, where streamed matches carry it (REQ-059).
 _FREE_NOISE = re.compile(
+    r"^\s*(?:\d+\s+)?live\b[\s:|-]*|"
     r"\bfull[ ._-]*match(?:[ ._-]*replay)?\b|\breplay\b|\brugby[ ._-]*union\b|"
     r"\s-\s*you(?:tube)?\b.*$|\bmatch\s+highlights\b",
     re.I,
