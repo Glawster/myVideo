@@ -1,6 +1,7 @@
 """REQ-041: file downloaded rugby matches into the rugby store."""
 
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -233,6 +234,97 @@ def testHeldFileIsFiledFromAConfirmedFixture(tree):
     assert item.destination.name == (
         "250302 Gloucester-Hartpury v Bristol Bears-PWR SF.mp4"
     )
+
+
+# --- REQ-059: undated live downloads -----------------------------------------
+
+
+def _downloadedOn(path: Path, day: date) -> None:
+    moment = datetime(day.year, day.month, day.day, 12).timestamp()
+    os.utime(path, (moment, moment))
+
+
+SARACENS_HOME = RugbyFixture(
+    date(2026, 12, 20),
+    "Saracens Women",
+    "Gloucester-Hartpury",
+    "PWR",
+    "R5",
+    "RugbyPass",
+)
+SARACENS_AWAY = RugbyFixture(
+    date(2027, 6, 5), "Gloucester-Hartpury", "Saracens Women", "PWR", "R18", "RugbyPass"
+)
+SARACENS_LAST = RugbyFixture(
+    date(2026, 3, 15),
+    "Saracens Women",
+    "Gloucester-Hartpury",
+    "PWR",
+    "R14",
+    "RugbyPass",
+)
+SARACENS = [SARACENS_HOME, SARACENS_AWAY, SARACENS_LAST]
+LIVE_NAME = "LIVE JAECOO PWR Saracens vs Gloucester Hartpury.mkv"
+
+
+@pytest.mark.parametrize("day", [date(2026, 12, 20), date(2026, 12, 27)])
+def testUndatedLiveDownloadUsesTheMatchJustPlayed(tree, caplog, day):
+    downloads, store = tree
+    _downloadedOn(_video(downloads, LIVE_NAME), day)
+    item = _run(downloads, store, fixtures=SARACENS).items[0]
+    assert item.status == MOVE
+    assert item.destination == (
+        store
+        / "Gloucester Hartpury/2026/261220 Saracens v Gloucester-Hartpury-PWR R5.mkv"
+    )
+    assert item.downloaded == day
+
+
+@pytest.mark.parametrize(
+    "name, day",
+    [
+        (LIVE_NAME, date(2026, 12, 19)),  # before the match
+        (LIVE_NAME, date(2026, 12, 28)),  # too long after it
+        # the return fixture's order, with only the first match just played
+        ("LIVE PWR Gloucester Hartpury vs Saracens.mkv", date(2026, 12, 21)),
+    ],
+)
+def testUndatedDownloadWithNoRecentMatchIsHeld(tree, name, day):
+    downloads, store = tree
+    source = _video(downloads, name)
+    _downloadedOn(source, day)
+    item = _run(downloads, store, fixtures=SARACENS).items[0]
+    assert item.status == HELD
+    assert len(item.candidates) == 3
+    assert item.downloaded is None
+    assert source.exists()
+
+
+def testTwoRecentMatchesAreHeld(tree):
+    downloads, store = tree
+    replayed = RugbyFixture(
+        date(2026, 12, 17), "Saracens", "Gloucester-Hartpury", "PWR", "R4", "RugbyPass"
+    )
+    _downloadedOn(_video(downloads, LIVE_NAME), date(2026, 12, 21))
+    item = _run(downloads, store, fixtures=[*SARACENS, replayed]).items[0]
+    assert item.status == HELD
+
+
+def testDateInTheNameBeatsTheDownloadDate(tree):
+    downloads, store = tree
+    name = "LIVE PWR Saracens v Gloucester Hartpury 15 03 26.mkv"
+    _downloadedOn(_video(downloads, name), date(2026, 12, 21))
+    item = _run(downloads, store, fixtures=SARACENS).items[0]
+    assert item.fixture == SARACENS_LAST
+    assert item.downloaded is None
+
+
+@pytest.mark.parametrize("prefix", ["LIVE ", "Live: ", "LIVE - ", "14 LIVE | "])
+def testLiveIsIgnoredOnlyAtTheStart(prefix):
+    parsed = rugbyNameParse(f"{prefix}JAECOO PWR Saracens vs Harlequins", COMPETITIONS)
+    assert (parsed.home, parsed.away) == ("Saracens", "Harlequins")
+    inside = rugbyNameParse("PWR Saracens vs Liverpool Live", COMPETITIONS)
+    assert (inside.home, inside.away) == ("Saracens", "Liverpool Live")
 
 
 # --- AC8, AC9: damaged and non-rugby files stay ------------------------------

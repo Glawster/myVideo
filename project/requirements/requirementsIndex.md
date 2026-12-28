@@ -1,6 +1,6 @@
 # Requirements
 
-Next available number: 059
+Next available number: 060
 
 Requirements created after adoption of the managed process are recorded here.
 Historical behaviour is not assigned invented retrospective requirements.
@@ -66,6 +66,7 @@ Records before REQ-058 use the application's earlier name, `organiseMyVideo`.
 | 056 | [Match show years however they are written](features/056-showYearMatching.md) | `Frasier.2023` is filed into `Frasier (2023)`, apart from `Frasier`, and new show folders bracket the year. | Completed | Not required | Not required |
 | 057 | [Unset a card location](features/057-cardLocationUnset.md) | `camera location --card N --unset` removes a card's recorded location. | Completed | Not required | Not required |
 | 058 | [Rename the application to myVideo](features/058-renameMyVideo.md) | The application is `myVideo` and its command is `myvideo`; old card labels and quarantine folders are still recognised. | Completed | Not required | [ADR-013](../adr/013-applicationNameMyVideo.md) |
+| 059 | [Undated rugby downloads](features/059-undatedRugbyDownloads.md) | A live stream saved without a date is filed as the match played in the week before its download. | InProgress | Not required | Not required |
 
 ## Prompt index
 

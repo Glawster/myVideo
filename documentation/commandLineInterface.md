@@ -356,6 +356,13 @@ to the fixtures file. A competition or round in the download's name only narrows
 the candidates, because downloads mislabel them; a date or year in the name must
 agree.
 
+A live stream saved without a date, such as
+`LIVE JAECOO PWR Saracens vs Gloucester Hartpury.mkv`, is matched to the one
+game between those teams, home and away as named, played in the seven days up to
+the file's download. The plan then shows `chosen by download date`. If no game
+or several fit, the file is held as above
+([REQ-059](../project/requirements/features/059-undatedRugbyDownloads.md)).
+
 Files that cannot be played are reported as damaged, and videos whose names are
 not rugby matches are reported and left alone. An identical copy already in the
 store is a duplicate; a different file for the same match is a conflict; neither
